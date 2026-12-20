@@ -1,0 +1,2075 @@
+/* ============================================================
+   SISPARK - style.css
+   Tampilan Premium 3D + Dasbor Admin Responsif Penuh
+   ============================================================ */
+
+/* Variabel Warna & Bayangan Utama */
+:root {
+  --navy: #0b1b3a; /* Biru gelap utama */
+  --blue: #1f4fd8; /* Biru tombol & aksen */
+  --green: #12805c; /* Hijau status sukses / tersedia */
+  --red: #c62f3b; /* Merah error / bahaya */
+  --amber: #f5b301; /* Kuning aksen / logo */
+  --bg: #f4f6fb; /* Warna latar belakang halaman */
+  --mut: #5b6577; /* Warna teks sekunder / abu-abu */
+  --line: #e1e6f0; /* Warna garis pembatas / border */
+  --shadow-sm: 0 2px 8px rgba(11, 27, 58, 0.06);
+  --shadow-md: 0 10px 30px rgba(11, 27, 58, 0.12);
+  --shadow-lg: 0 24px 60px rgba(11, 27, 58, 0.28);
+}
+
+/* Reset Dasar & Pengaturan Kotak */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family:
+    "Plus Jakarta Sans",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  color: var(--navy);
+  background-color: var(--bg);
+  /* Hiasan latar belakang gradasi lembut */
+  background-image:
+    radial-gradient(at 0% 0%, rgba(31, 79, 216, 0.08) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(245, 179, 1, 0.08) 0px, transparent 50%);
+  background-attachment: fixed;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overflow: hidden;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 2px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 24px;
+}
+h3 {
+  font-size: 16px;
+  font-weight: 700;
+}
+small,
+.mut {
+  color: var(--mut);
+  font-size: 13px;
+}
+
+/* ============================================================
+   1. TATA LETAK HALAMAN LOGIN (SPLIT-SCREEN)
+   ============================================================ */
+.login-layout {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: var(--bg);
+}
+
+/* Banner Biru di Bagian Atas/Kiri saat Login */
+.login-hero {
+  background: linear-gradient(160deg, #0b1b3a, #1b3a8c);
+  color: #fff;
+  padding: 48px 24px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 0 32px 32px;
+  flex-shrink: 0;
+}
+/* Ornamen lingkaran dekoratif di latar banner */
+.login-hero::before,
+.login-hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+}
+.login-hero::before {
+  width: 300px;
+  height: 300px;
+  top: -100px;
+  left: -100px;
+}
+.login-hero::after {
+  width: 200px;
+  height: 200px;
+  bottom: -50px;
+  right: -50px;
+  background: rgba(245, 179, 1, 0.1);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+.hero-content h1 {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.hero-content p {
+  color: #c9d6f2;
+  font-size: 15px;
+  margin-bottom: 20px;
+}
+
+/* Daftar Fitur Unggulan di Banner (Muncul di layar lebar) */
+.features {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+  margin-top: 20px;
+  width: 100%;
+  max-width: 340px;
+}
+.feat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+.fic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: var(--amber);
+  flex: none;
+}
+
+/* Kotak Form Login */
+.login-form-box {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 24px;
+  padding-bottom: 60px;
+}
+.sheet {
+  width: 100%;
+  max-width: 440px;
+  background: #fff;
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border: 1px solid var(--line);
+  margin: 0 auto;
+}
+
+/* Penyesuaian Login untuk Tablet/iPad ke atas (>= 768px) */
+@media (min-width: 768px) {
+  .login-layout {
+    flex-direction: row;
+    overflow-y: hidden;
+  }
+  .login-hero {
+    flex: 1.05;
+    align-items: flex-start;
+    text-align: left;
+    padding: 6vw;
+    border-radius: 0;
+    justify-content: center;
+  }
+  .login-hero::before {
+    width: 500px;
+    height: 500px;
+    top: -200px;
+    left: -200px;
+  }
+  .login-hero::after {
+    width: 400px;
+    height: 400px;
+    bottom: -100px;
+    right: -100px;
+  }
+  .hero-content {
+    align-items: flex-start;
+  }
+  .hero-content h1 {
+    font-size: 42px;
+  }
+  .hero-content p {
+    font-size: 16px;
+    margin-bottom: 28px;
+  }
+  .features {
+    display: flex;
+  }
+  .login-form-box {
+    flex: 1.15;
+    align-items: center;
+    background: var(--bg);
+    background-image: none;
+    padding: 40px;
+    overflow-y: auto;
+  }
+  .sheet {
+    box-shadow: var(--shadow-lg);
+    border: none;
+    border-radius: 28px;
+    padding: 36px;
+  }
+}
+
+/* ============================================================
+   2. TATA LETAK HALAMAN DAFTAR AKUN
+   ============================================================ */
+.reg-layout {
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--bg);
+  background-image:
+    radial-gradient(at 0% 0%, rgba(31, 79, 216, 0.08) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(245, 179, 1, 0.08) 0px, transparent 50%);
+  padding: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.reg-sheet {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: var(--shadow-md);
+  background: #fff;
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* Bagian Judul & Tombol Kembali di Form Daftar */
+.reg-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+/* Grid Form Daftar (1 kolom di HP, 2 kolom di layar lebar) */
+.reg-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.reg-grid .full-span {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 640px) {
+  .reg-layout {
+    padding: 32px;
+    align-items: center;
+  }
+  .reg-sheet {
+    padding: 32px;
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+  }
+  .reg-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 16px;
+  }
+}
+
+/* ============================================================
+   3. WADAH APLIKASI UTAMA (HALAMAN PENGGUNA)
+   ============================================================ */
+#app {
+  --scr-x: 20px;
+  --scr-y: 18px;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  background: var(--bg);
+}
+body.admin #app {
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* Area Konten yang Bisa Di-scroll */
+.scr {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: var(--scr-y) var(--scr-x) 28px;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* Utilitas Tata Letak (Baris, Kolom, Teks Tengah) */
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.row2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.sm {
+  font-size: 13px;
+}
+.c {
+  text-align: center;
+}
+
+/* Bagian Banner Atas (Hero) di Halaman Home/Profil */
+.hero {
+  margin: calc(var(--scr-y) * -1) calc(var(--scr-x) * -1) 0;
+  background: linear-gradient(160deg, #0b1b3a, #1b3a8c);
+  color: #fff;
+  padding: 28px 22px 56px;
+  border-radius: 0 0 28px 28px;
+}
+/* Hero dengan Foto Latar Parkiran */
+.hero-image {
+  background-image:
+    linear-gradient(rgba(11, 27, 58, 0.75), rgba(11, 27, 58, 0.9)),
+    url("https://images.unsplash.com/photo-1573348722427-f1d6819fdf98?q=80&w=1000&auto=format&fit=crop");
+  background-size: cover;
+  background-position: center;
+}
+.hero small {
+  color: #c9d6f2;
+}
+
+/* Logo Kotak Kuning "P" */
+.logo {
+  width: 72px;
+  height: 72px;
+  margin: 0 0 14px;
+  border-radius: 22px;
+  background: var(--amber);
+  color: var(--navy);
+  font-size: 40px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(245, 179, 1, 0.3);
+}
+.login-hero .logo {
+  margin: 0 auto 14px;
+}
+@media (min-width: 768px) {
+  .login-hero .logo {
+    margin: 0 0 14px;
+  }
+}
+
+/* Lingkaran Avatar Inisial Nama Pengguna */
+.av {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--amber);
+  color: var(--navy);
+  font-weight: 800;
+  font-size: 15px;
+  font-family: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+button.av {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    filter 0.15s,
+    box-shadow 0.15s;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+button.av:hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+}
+button.av:active {
+  transform: scale(0.94);
+}
+
+/* Kartu Putih Standar */
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pull {
+  margin-top: -46px;
+} /* Efek kartu naik menimpa banner */
+.dark {
+  background: var(--navy);
+  color: #fff;
+  border: 0;
+}
+.dark .mut {
+  color: #c9d6f2;
+}
+
+/* Kartu Efek Kaca (Glassmorphism) & Kartu Promo/Bantuan */
+.glass-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.promo-card {
+  background: linear-gradient(135deg, #eef3ff, #ffffff);
+  border: 1px solid #dce3f2;
+  margin-top: 4px;
+}
+
+/* ============================================================
+   4. KONTROL FORMULIR / INPUT
+   ============================================================ */
+.fld {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--mut);
+}
+.fld input,
+.fld select,
+.srch {
+  height: 46px;
+  border: 1.5px solid #c9d1e0;
+  border-radius: 12px;
+  padding: 0 14px;
+  background: #fff;
+  color: var(--navy);
+  font-weight: 400;
+  font-size: 14px;
+  width: 100%;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.fld input:focus,
+.fld select:focus {
+  border-color: var(--blue);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(31, 79, 216, 0.12);
+}
+
+/* Tombol Ikon Mata untuk Lihat/Sembunyikan Password */
+.pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.pw-wrap input {
+  padding-right: 44px;
+}
+.pw-toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--mut);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.pw-toggle:hover {
+  color: var(--blue);
+  background: #eef3ff;
+}
+
+/* ============================================================
+   5. TOMBOL EFEK 3D (TIMBUL SAAT DITEKAN)
+   ============================================================ */
+.btn {
+  height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #2b5ce6, #1f4fd8);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  box-shadow: 0 4px 0 #143aa8;
+  transform: translateY(-2px);
+  transition:
+    transform 0.1s,
+    box-shadow 0.1s;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0px 0 #143aa8;
+}
+.btn:disabled {
+  background: #b8c0d0;
+  box-shadow: 0 4px 0 #8b93a3;
+  cursor: not-allowed;
+}
+/* Variasi Warna Tombol */
+.btn.o {
+  background: #fff;
+  color: var(--blue);
+  border: 1.5px solid var(--blue);
+  box-shadow: 0 4px 0 #dce3f2;
+}
+.btn.g {
+  background: linear-gradient(180deg, #16a374, #12805c);
+  box-shadow: 0 4px 0 #0a5239;
+}
+.btn.d {
+  background: linear-gradient(180deg, #e64653, #c62f3b);
+  box-shadow: 0 4px 0 #8b1f28;
+}
+.btn.sm {
+  height: 38px;
+  width: auto;
+  font-size: 13px;
+  padding: 0 14px;
+}
+
+a,
+.lnk {
+  color: var(--blue);
+  font-weight: 700;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-decoration: underline;
+}
+/* Kotak Info / Petunjuk Kecil */
+.hint {
+  background: #eef3ff;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--mut);
+  line-height: 1.6;
+}
+
+/* Tombol Pilihan Segmented (Motor / Mobil) */
+.seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.seg button {
+  height: 44px;
+  border: 1.5px solid #c9d1e0;
+  border-radius: 12px;
+  background: #fff;
+  font-weight: 700;
+  transition: 0.2s;
+}
+.seg button.on,
+.tabs button.on,
+.fl button.on {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+}
+
+/* Bar Judul dengan Tombol Kembali */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+.bar h2 {
+  font-size: 18px;
+}
+
+/* Tombol Kotak Ikon Kembali (Back) */
+.ib {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+  box-shadow: 0 2px 0 #e1e6f0;
+}
+
+.big {
+  font-size: 26px;
+  font-weight: 800;
+}
+.big small {
+  font-size: 13px;
+}
+
+/* Bilah Progres Kapasitas Parkir */
+.prog {
+  height: 8px;
+  border-radius: 4px;
+  background: #dce3f2;
+  overflow: hidden;
+}
+.prog i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--blue);
+}
+
+/* Grid 2 Kolom & Kartu Menu Cepat (Denah, Booking, dll) */
+.grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.tile {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: 0 3px 0 #e1e6f0;
+  text-align: left;
+  transition:
+    border-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.tile:hover {
+  border-color: var(--blue);
+  transform: translateY(-4px);
+  box-shadow: 0 6px 0 #e1e6f0;
+}
+.tile span {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ============================================================
+   6. KARTU RIWAYAT PARKIR
+   ============================================================ */
+.li {
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color 0.2s,
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.li:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--blue);
+}
+.li .ico {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #e6ecfb;
+  color: var(--blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.g1 {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+.rt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  font-size: 13px;
+}
+
+/* Label Status Kecil (Aktif / Menunggu / Selesai) */
+.chip {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 10px;
+  display: inline-block;
+}
+.chip.g {
+  background: #e6f5ee;
+  color: #0b5a40;
+} /* Hijau */
+.chip.y {
+  background: #fff1c7;
+  color: #7a5600;
+} /* Kuning */
+.chip.n {
+  background: #e9ecf2;
+  color: var(--mut);
+} /* Abu-abu */
+
+/* ============================================================
+   7. NAVIGASI PENGGUNA (BAWAH DI HP, SAMPING DI DESKTOP)
+   ============================================================ */
+.nav {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  background: #fff;
+  padding: 6px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  width: 100%;
+  flex-shrink: 0;
+  z-index: 5;
+}
+.nav-logo {
+  display: none;
+}
+.nav-links {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-around;
+  align-items: center;
+  width: 100%;
+  gap: 4px;
+}
+.nav-links button {
+  background: none;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--mut);
+  padding: 6px 12px;
+  min-height: 48px;
+  border-radius: 10px;
+  flex: 1;
+  max-width: 100px;
+  transition:
+    color 0.15s,
+    background 0.15s,
+    transform 0.1s;
+}
+.nav-links button.on {
+  color: var(--blue);
+  background: #eef3ff;
+}
+.nav-links button.on svg {
+  stroke-width: 2.5;
+}
+.nav-logout {
+  display: none;
+} /* Disembunyikan di HP */
+
+/* ============================================================
+   8. PETA / DENAH PARKIR 3D
+   ============================================================ */
+.fl,
+.tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fl button,
+.tabs button {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  border: 1.5px solid #c9d1e0;
+  background: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
+  box-shadow: 0 2px 0 #e1e6f0;
+}
+.fl button:active,
+.tabs button:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+/* Bingkai Area Parkir */
+.map-wrapper {
+  background: #f8faff;
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--line);
+}
+.parking-area {
+  background: #e2e8f0;
+  border-radius: 16px;
+  padding: 32px 16px;
+  border: 4px solid #cbd5e1;
+  box-shadow: inset 0 6px 0 rgba(0, 0, 0, 0.05);
+  position: relative;
+}
+/* Tulisan PINTU MASUK / KELUAR */
+.map-label {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #94a3b8;
+  letter-spacing: 2px;
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.map-label.top {
+  top: 8px;
+}
+.map-label.bottom {
+  bottom: 8px;
+}
+/* Tata Letak Blok A - Jalan - Blok B */
+.lot-layout {
+  display: grid;
+  grid-template-columns: 1fr 40px 1fr;
+  gap: 12px;
+  margin: 0;
+}
+.lane {
+  background: #cbd5e1;
+  border-radius: 8px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+.lane-line {
+  width: 4px;
+  height: 100%;
+  background-image: linear-gradient(to bottom, #f8faff 50%, transparent 50%);
+  background-size: 4px 20px;
+}
+.blk b {
+  display: block;
+  font-size: 11px;
+  color: #64748b;
+  margin-bottom: 8px;
+  text-align: center;
+}
+.cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* Tombol Slot Parkir 3D (Kosong = Hijau, Penuh = Merah, Dipilih = Kuning) */
+.slot {
+  height: 48px;
+  border-radius: 8px;
+  border: 2px solid var(--green);
+  background: linear-gradient(180deg, #bfe8d2, #a5d8bb);
+  color: #0b5a40;
+  font-weight: 800;
+  font-size: 13px;
+  box-shadow:
+    0 4px 0 #0b5a40,
+    inset 0 2px 0 rgba(255, 255, 255, 0.6);
+  transform: translateY(-2px);
+  transition:
+    transform 0.1s,
+    box-shadow 0.1s;
+}
+.slot.full {
+  border-color: var(--red);
+  background: linear-gradient(180deg, #f7c1c5, #eea8ad);
+  color: #8e1f29;
+  box-shadow:
+    0 4px 0 #8e1f29,
+    inset 0 2px 0 rgba(255, 255, 255, 0.4);
+  cursor: not-allowed;
+}
+.slot.pick {
+  border-color: var(--navy);
+  background: linear-gradient(180deg, var(--amber), #e0a300);
+  color: var(--navy);
+  box-shadow:
+    0 4px 0 #b07f00,
+    inset 0 2px 0 rgba(255, 255, 255, 0.5);
+  transform: translateY(-2px) scale(1.05);
+  z-index: 2;
+}
+.slot:active:not(.full) {
+  transform: translateY(2px);
+  box-shadow: 0 0px 0 #0b5a40;
+}
+.slot.full:active {
+  transform: translateY(2px);
+  box-shadow: 0 0px 0 #8e1f29;
+}
+
+/* Tombol Pengatur Durasi (- / +) */
+.cnt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.cnt button {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1.5px solid #c9d1e0;
+  background: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+  box-shadow: 0 3px 0 #c9d1e0;
+}
+.cnt button:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.cnt b {
+  font-size: 20px;
+  min-width: 70px;
+  text-align: center;
+}
+
+.qr {
+  width: 170px;
+  height: 170px;
+  border-radius: 8px;
+}
+.tk {
+  align-items: center;
+  text-align: center;
+}
+
+/* Baris Keterangan Kiri-Kanan (Key-Value) */
+.kv {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  gap: 10px;
+}
+.kv span:first-child {
+  color: var(--mut);
+}
+.kv.t {
+  font-weight: 800;
+  font-size: 16px;
+  border-top: 1px dashed #c9d1e0;
+  padding-top: 10px;
+}
+
+/* ============================================================
+   9. TAMPILAN PEMBAYARAN & E-TIKET PREMIUM
+   ============================================================ */
+.pay-summary {
+  background: linear-gradient(160deg, #0b1b3a, #1b3a8c);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(11, 27, 58, 0.2);
+}
+.pay-summary h1 {
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+.pay-summary .chip.y {
+  font-family: monospace;
+  padding: 4px 12px;
+  border-radius: 8px;
+}
+
+/* Daftar Metode Pembayaran (QRIS, E-Wallet, VA) */
+.pm-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pm {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: left;
+  transition: all 0.2s;
+  box-shadow: 0 3px 0 #e1e6f0;
+}
+.pm.on {
+  background: #f0f4ff;
+  border: 2px solid var(--blue);
+  box-shadow: 0 4px 0 #c7d4f8;
+}
+.pm-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #f4f6fb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--navy);
+  flex: none;
+}
+.pm.on .pm-ico {
+  background: #fff;
+  color: var(--blue);
+}
+.pm-desc {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pm-desc b {
+  font-size: 15px;
+  color: var(--navy);
+}
+.pm-desc small {
+  font-size: 12px;
+  color: var(--mut);
+}
+.pm-radio {
+  font-size: 20px;
+  color: var(--blue);
+}
+
+/* Kotak QRIS & Virtual Account */
+.pay-qr-box {
+  background: #fff;
+  border: 2px dashed #c9d1e0;
+  border-radius: 20px;
+  padding: 24px 20px;
+  margin-top: 10px;
+}
+.qr-frame {
+  padding: 12px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+  margin-bottom: 16px;
+}
+.pay-box {
+  width: 100%;
+  background: #f8faff;
+  border: 1px solid #dce3f2;
+  border-radius: 12px;
+  padding: 20px;
+  margin: 12px 0;
+}
+.pay-box h2 {
+  font-size: 22px;
+  color: var(--blue);
+  font-family: monospace;
+}
+
+/* Desain Tiket Elektronik (E-Tiket) */
+.ticket-container {
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0 auto;
+}
+.ticket-top {
+  background: linear-gradient(160deg, #0b1b3a, #1b3a8c);
+  padding: 32px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.success-badge {
+  background: rgba(18, 128, 92, 0.2);
+  color: #4ade80;
+  border: 1px solid rgba(18, 128, 92, 0.5);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 13px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.qr-wrapper {
+  background: #fff;
+  padding: 12px;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  margin-bottom: 16px;
+}
+.qr-wrapper .qr {
+  width: 140px;
+  height: 140px;
+  display: block;
+}
+.ticket-id {
+  font-size: 20px;
+  letter-spacing: 2px;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+/* Garis Sobekan Tiket (Efek Lubang & Putus-putus) */
+.ticket-divider {
+  position: relative;
+  height: 24px;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ticket-divider .hole {
+  width: 24px;
+  height: 24px;
+  background: var(--bg);
+  border-radius: 50%;
+  position: absolute;
+  top: 0;
+}
+.ticket-divider .hole.left {
+  left: -12px;
+  border-right: 1px solid var(--line);
+}
+.ticket-divider .hole.right {
+  right: -12px;
+  border-left: 1px solid var(--line);
+}
+.ticket-divider .dash {
+  width: calc(100% - 40px);
+  height: 2px;
+  border-top: 2px dashed var(--line);
+}
+.ticket-bottom {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.timer {
+  font-size: 30px;
+  font-weight: 800;
+  color: var(--blue);
+}
+
+/* Notifikasi Toast Melayang (Muncul di Bawah) */
+#toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 30px);
+  background: var(--navy);
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.25s;
+  z-index: 30;
+  max-width: 90vw;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+#toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+#toast.err {
+  background: var(--red);
+}
+#toast.info {
+  background: var(--blue);
+}
+
+/* ============================================================
+   10. JENDELA POP-UP (MODAL)
+   ============================================================ */
+.ov {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 27, 58, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 15;
+  backdrop-filter: blur(4px);
+}
+.mdl {
+  background: #fff;
+  border-radius: 18px;
+  padding: 24px;
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 90vh;
+  overflow: auto;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================================
+   11. BANNER PROFIL & MENU PENGATURAN
+   ============================================================ */
+.profile-header {
+  position: relative;
+  background: #fff;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 8px;
+}
+.profile-bg {
+  height: 110px;
+  background: linear-gradient(135deg, var(--navy), var(--blue));
+  position: relative;
+}
+.profile-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(
+      circle at 20% 50%,
+      rgba(255, 255, 255, 0.1) 0%,
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 80% 20%,
+      rgba(255, 255, 255, 0.1) 0%,
+      transparent 50%
+    );
+}
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: -40px;
+  position: relative;
+  z-index: 2;
+  padding: 0 20px 24px;
+}
+.profile-info h2 {
+  margin-top: 10px;
+  font-size: 22px;
+}
+
+/* Daftar Menu Pengaturan Akun */
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 12px;
+  border-radius: 12px;
+  background: none;
+  border: 0;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--navy);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.2s;
+  width: 100%;
+}
+.menu-item:hover {
+  background: #f4f6fb;
+}
+.mi-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mi-ico {
+  font-size: 18px;
+}
+.chevron {
+  color: #c9d1e0;
+  font-size: 20px;
+  font-weight: 300;
+}
+
+/* ============================================================
+   12. VALIDASI KESALAHAN FORMULIR (WARNA MERAH)
+   ============================================================ */
+.fld input.err,
+.fld select.err {
+  border-color: var(--red);
+  background: #fef5f6;
+}
+.fld input.err:focus,
+.fld select.err:focus {
+  outline-color: var(--red);
+}
+.err-msg {
+  display: block;
+  color: var(--red);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-top: 2px;
+}
+.err-msg:empty {
+  display: none;
+}
+
+/* ============================================================
+   13. TATA LETAK KISI / KOLOM (GRID UTAMA)
+   ============================================================ */
+.grid-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+.grid-layout .col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.history-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ============================================================
+   14. DASBOR ADMIN — LAYAR PENUH RESPONSIF (360 / 768 / 1080)
+   ============================================================ */
+.admin-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+/* Panel Samping (Sidebar) Admin */
+.admin-sidebar {
+  background: linear-gradient(180deg, #0b1b3a 0%, #102552 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  flex-shrink: 0;
+  gap: 12px;
+  z-index: 5;
+  box-shadow: 0 4px 20px rgba(11, 27, 58, 0.15);
+}
+.admin-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.admin-brand b {
+  font-size: 16px;
+  font-weight: 800;
+  display: block;
+  line-height: 1.1;
+}
+.admin-brand span {
+  font-size: 11px;
+  color: #c9d6f2;
+  display: block;
+}
+
+/* Menu Navigasi Admin (Disembunyikan di HP, muncul di Tablet/Desktop) */
+.admin-nav {
+  display: none;
+}
+
+.admin-sidebar-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-status-card {
+  display: none;
+}
+
+/* Tombol Keluar Admin */
+.admin-sidebar .nav-logout {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: #fca5a5 !important;
+  background: rgba(198, 47, 59, 0.2);
+  border: 1px solid rgba(198, 47, 59, 0.4);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  width: auto;
+  margin: 0;
+}
+.admin-sidebar .nav-logout svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Area Konten Utama Admin */
+.admin-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+.admin-topbar {
+  display: none;
+}
+.admin-content {
+  padding: 16px;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Kartu Ringkasan Statistik Admin */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.stat-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: 0 3px 0 #e1e6f0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.stat-ico {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.stat-card small {
+  display: block;
+  font-size: 12px;
+  color: var(--mut);
+  font-weight: 600;
+}
+.stat-card b {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--navy);
+  display: block;
+  margin-top: 2px;
+}
+
+/* Panel Grafik Kapasitas & Ringkasan Transaksi */
+.admin-panels {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+.admin-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.mini-box {
+  background: #f8faff;
+  border: 1px solid #e1e6f0;
+  border-radius: 12px;
+  padding: 12px 10px;
+  text-align: center;
+}
+.mini-box small {
+  display: block;
+  font-size: 11px;
+  color: var(--mut);
+  font-weight: 600;
+}
+.mini-box b {
+  font-size: 20px;
+  font-weight: 800;
+  display: block;
+  margin-top: 4px;
+}
+
+/* Kartu Tabel Data Admin */
+.admin-table-card {
+  padding: 16px;
+  gap: 14px;
+}
+.tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.tabs button {
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1.5px solid #c9d1e0;
+  background: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  box-shadow: 0 2px 0 #e1e6f0;
+}
+.tabs button.on {
+  background: var(--navy);
+  color: #fff;
+  border-color: var(--navy);
+  box-shadow: 0 2px 0 #051024;
+}
+
+/* Bar Pencarian & Filter Tabel */
+.tool {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.srch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 180px;
+  color: var(--mut);
+  height: 44px;
+}
+.srch input {
+  border: 0;
+  outline: 0;
+  flex: 1;
+  background: none;
+  min-width: 0;
+}
+.tool select {
+  height: 44px;
+  border: 1.5px solid #c9d1e0;
+  border-radius: 12px;
+  padding: 0 12px;
+  background: #fff;
+  font-size: 13px;
+}
+.tool .btn.sm {
+  height: 44px;
+}
+
+/* Tabel Data (Bisa Digeser ke Kanan-Kiri di HP) */
+.tw {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  width: 100%;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  min-width: 680px;
+}
+th,
+td {
+  padding: 12px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+th {
+  background: #eef3ff;
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+tr:last-child td {
+  border-bottom: 0;
+}
+tbody tr:hover {
+  background: #f8faff;
+}
+.acts {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+/* ============================================================
+   15. TAMPILAN TABLET / iPAD (Layar >= 768px)
+   ============================================================ */
+@media (min-width: 768px) {
+  .admin-shell {
+    flex-direction: row;
+  }
+
+  /* Ubah Sidebar Admin menjadi Panel Kiri Penuh */
+  .admin-sidebar {
+    width: 220px;
+    height: 100dvh;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 24px 16px;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 4px 0 24px rgba(11, 27, 58, 0.12);
+  }
+
+  .admin-brand {
+    padding: 0 6px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 20px;
+  }
+  .admin-brand b {
+    font-size: 18px;
+  }
+  .admin-brand span {
+    font-size: 12px;
+  }
+
+  /* Tampilkan Menu Navigasi Admin */
+  .admin-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .admin-nav button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 14px;
+    border-radius: 12px;
+    border: 0;
+    background: transparent;
+    color: #c9d6f2;
+    font-weight: 600;
+    font-size: 14px;
+    text-align: left;
+    transition:
+      background 0.2s,
+      color 0.2s;
+    width: 100%;
+  }
+  .admin-nav button svg {
+    width: 20px;
+    height: 20px;
+    flex: none;
+  }
+  .admin-nav button:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+  }
+  .admin-nav button.on {
+    background: var(--blue);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(31, 79, 216, 0.35);
+  }
+
+  /* Bagian Bawah Sidebar Admin (Status & Tombol Keluar) */
+  .admin-sidebar-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin-top: auto;
+  }
+  .admin-status-card {
+    display: block;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 12px;
+  }
+  .admin-status-card small {
+    color: #94a3b8;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .admin-status-card b {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+    font-size: 12px;
+  }
+  .dot-live {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 8px #4ade80;
+    display: inline-block;
+  }
+
+  .admin-sidebar .nav-logout {
+    width: 100%;
+    justify-content: center;
+    padding: 12px 14px;
+    font-size: 14px;
+    background: rgba(198, 47, 59, 0.25);
+  }
+  .admin-sidebar .nav-logout:hover {
+    background: rgba(198, 47, 59, 0.4);
+  }
+
+  .admin-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px 0;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .admin-content {
+    padding: 18px 24px 28px;
+  }
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+  }
+  .admin-panels {
+    grid-template-columns: 1.3fr 1fr;
+    gap: 16px;
+  }
+  .admin-table-card {
+    padding: 20px;
+  }
+}
+
+/* ============================================================
+   16. TAMPILAN DESKTOP / LAPTOP (Layar >= 1080px)
+   ============================================================ */
+@media (min-width: 1024px) {
+  /* Sidebar Pengguna di Desktop */
+  #app:not(.admin) {
+    flex-direction: row;
+  }
+  .nav {
+    order: -1;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: stretch;
+    width: 260px;
+    height: 100dvh;
+    border-top: none;
+    border-right: 1px solid var(--line);
+    padding: 28px 18px 24px;
+    background: #fff;
+    box-shadow: 2px 0 20px rgba(0, 0, 0, 0.03);
+    flex-shrink: 0;
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 800;
+    font-size: 20px;
+    margin-bottom: 32px;
+    padding: 0 10px;
+    color: var(--navy);
+  }
+  .logo-small {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--amber);
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 800;
+    box-shadow: 0 4px 10px rgba(245, 179, 1, 0.4);
+    flex: none;
+  }
+  .nav-links {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+    flex: 1;
+  }
+  .nav-links button {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 600;
+    max-width: 100%;
+    width: 100%;
+    min-height: 48px;
+    gap: 14px;
+    border-radius: 12px;
+    color: var(--mut);
+  }
+  .nav-links button svg {
+    width: 22px;
+    height: 22px;
+    flex: none;
+  }
+  .nav-links button.on {
+    background: #eef3ff;
+    color: var(--blue);
+    font-weight: 700;
+  }
+  .nav-links button:hover:not(.on) {
+    background: #f4f6fb;
+    color: var(--navy);
+  }
+
+  /* Tombol Keluar Pengguna menempel di pojok bawah sidebar */
+  .nav-logout {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    color: var(--red) !important;
+    background: #fef5f6;
+    font-weight: 700;
+    font-size: 15px;
+    width: 100%;
+    border: 1px solid #fad4d7;
+    cursor: pointer;
+    margin-top: auto;
+  }
+  .nav-logout svg {
+    width: 22px;
+    height: 22px;
+    flex: none;
+  }
+  .nav-logout:hover {
+    background: #fde8ea;
+  }
+
+  .scr {
+    max-width: 1100px;
+    padding: 36px 40px;
+    margin: 0 auto;
+  }
+  .grid-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .grid-map {
+    grid-template-columns: 2fr 1fr;
+  }
+  .history-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  /* Penyesuaian Dasbor Admin di Desktop */
+  .admin-sidebar {
+    width: 250px;
+    padding: 28px 20px;
+  }
+  .admin-content {
+    padding: 20px 32px 32px;
+  }
+  .stats {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .stat-card {
+    padding: 18px;
+  }
+  .stat-card b {
+    font-size: 24px;
+  }
+  .admin-panels {
+    grid-template-columns: 1.35fr 1fr;
+    gap: 20px;
+  }
+}
+
+/* Responsif tambahan untuk layar HP kecil */
+@media (max-width: 700px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Efek Hover khusus perangkat dengan Mouse (Desktop) */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    filter: brightness(1.05);
+  }
+  .btn.o:hover:not(:disabled) {
+    background: #eef3ff;
+  }
+}
+
+/* Efek Tekan (Active) di Layar Sentuh */
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.tile:active {
+  transform: scale(0.98);
+}
+.li:active {
+  background: #eef3ff;
+}
+.slot:active:not(.full) {
+  transform: scale(0.94);
+}
+.cnt button:active {
+  transform: scale(0.94);
+}
