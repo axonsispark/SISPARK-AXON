@@ -16,18 +16,8 @@ CREATE TABLE Pengendara (
 ) ENGINE=InnoDB;
 
 CREATE TABLE Area_Parkir (
-    id_area INT AUTO_INCREMENT,
-    id_lokasi INT NOT NULL,
-    lantai VARCHAR(20) NOT NULL,
-
-    CONSTRAINT pk_area_parkir
-        PRIMARY KEY (id_area),
-
-    CONSTRAINT fk_area_lokasi
-        FOREIGN KEY (id_lokasi)
-        REFERENCES Lokasi_Parkir(id_lokasi)
-        ON UPDATE CASCADE
-        ON DELETE RESTRICT
+    id_area INT AUTO_INCREMENT PRIMARY KEY,
+    area VARCHAR(100) NOT NULL
 ) ENGINE=InnoDB;
 
 CREATE TABLE Slot_Parkir (
