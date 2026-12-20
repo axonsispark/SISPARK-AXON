@@ -1605,6 +1605,193 @@ document.addEventListener("keydown", (e) => {
   if (e.key == "Escape") closeM();
 });
 
+
+
+/* - Sinkronisasi PHP, buat demo aja - */
+(() => {
+  let byCell = {},
+    slotMap = {},
+    last = 0;
+  localStorage.removeItem(KEY);
+  S = { cur: null, users: [], bookings: [] };
+
+  const api = async (path, method = "GET", body) => {
+    try {
+      const r = await fetch("api/" + path, {
+        method,
+        credentials: "same-origin",
+        headers: body ? { "Content-Type": "application/json" } : {},
+        body: body && JSON.stringify(body),
+      });
+      return { ...(await r.json().catch(() => ({}))), ok: r.ok, status: r.status };
+    } catch (e) {
+      return { ok: false, pesan: "Server tidak dapat dihubungi" };
+    }
+  };
+  const msg = (r) => (r.rinci ? Object.values(r.rinci).join(". ") : r.pesan);
+  const ms = (s) => new Date(s.replace(" ", "T")).getTime();
+  const ST = { "Menunggu Pembayaran": "pending", Dikonfirmasi: "aktif", Berlangsung: "aktif", Selesai: "selesai" };
+
+  async function sync(me0) {
+    const m = me0 ? { ok: true, data: me0 } : await api("me.php");
+    if (!m.ok) return false;
+    const [a, s, rv, pg] = await Promise.all([
+      api("area.php"),
+      api("slot.php"),
+      api("reservasi.php"),
+      m.data.peran === "admin" ? api("pengendara.php") : {},
+    ]);
+    if (a.ok && s.ok) {
+      slotMap = {};
+      byCell = {};
+      FL.length = 0;
+      a.data.forEach((x) => FL.push(+x.id_area));
+      Object.keys(BASE).forEach((k) => delete BASE[k]);
+      FL.forEach((f) => {
+        s.data
+          .filter((x) => +x.id_area === f)
+          .sort((x, y) => x.kode_slot.localeCompare(y.kode_slot))
+          .slice(0, SL.length)
+          .forEach((x, i) => {
+            slotMap[x.id_slot] = { f, cell: SL[i] };
+            byCell[f + "|" + SL[i]] = x;
+          });
+        BASE[f] = SL.filter((c) => (byCell[f + "|" + c] || { status_slot: "Terisi" }).status_slot === "Terisi");
+      });
+      RATE.Motor = RATE.Mobil = Math.min(...s.data.map((x) => +x.tarif_per_jam));
+    }
+    const key = {};
+    S.users = [m.data, ...(pg.ok ? pg.data.filter((p) => p.id_pengendara !== m.data.id_pengendara) : [])].map((p) => {
+      let k = p.no_hp || "id" + p.id_pengendara;
+      if (Object.values(key).includes(k)) k += "#" + p.id_pengendara;
+      key[p.id_pengendara] = k;
+      return { id: p.id_pengendara, nama: p.nama, telp: k, email: p.email, pass: "", role: p.peran == "admin" ? "admin" : "user" };
+    });
+    S.cur = key[m.data.id_pengendara];
+    if (rv.ok)
+      S.bookings = rv.data
+        .map((r) => {
+          const sl = slotMap[r.id_slot],
+            status = ST[r.status_reservasi];
+          return (
+            sl &&
+            status && {
+              id: "SP-" + r.id_reservasi,
+              rid: +r.id_reservasi,
+              telp: key[r.id_pengendara],
+              nama: r.nama_pengendara,
+              plat: r.nomor_plat,
+              jenis: r.jenis_kendaraan,
+              f: sl.f,
+              slot: sl.cell,
+              date: r.waktu_mulai.slice(0, 10),
+              time: r.waktu_mulai.slice(11, 16),
+              dur: Math.max(1, Math.ceil((ms(r.waktu_selesai) - ms(r.waktu_mulai)) / 36e5)),
+              rate: +r.tarif_per_jam,
+              total: +r.tarif_parkir,
+              status,
+              created: ms(r.waktu_pemesanan),
+              method: r.metode_pembayaran || "QRIS",
+            }
+          );
+        })
+        .filter(Boolean);
+    last = Date.now();
+    return true;
+  }
+
+  const _go = go;
+  go = (n, o) => {
+    _go(n, o);
+    if (S.cur && n != "booking" && Date.now() - last > 1500) sync().then(() => V.name == n && render());
+  };
+
+  const FIELD = { nama: "rn", no_hp: "rm", email: "re", password: "r1" };
+  A.login = async () => {
+    const v = $("#em").value.trim().toLowerCase(),
+      p = $("#pw").value;
+    if (!v || !p) return toast("Email dan password wajib diisi", "err");
+    const r = await api("login.php", "POST", { email: v, password: p });
+    if (!r.ok || !(await sync(r.data))) return toast(msg(r) || "Gagal memuat data", "err");
+    go(me().role == "admin" ? "admin" : "home");
+    toast("Selamat datang, " + me().nama.split(" ")[0]);
+  };
+  A.register = async () => {
+    const ids = ["rn", "rm", "re", "r1", "r2"];
+    clearErrs(ids);
+    const [n, ph, e, p1, p2] = ids.map((id) => $("#" + id).value.trim());
+    if (p1 !== p2) return fldErr("r2", "Konfirmasi tidak sama dengan password");
+    const r = await api("register.php", "POST", { nama: n, email: e.toLowerCase(), no_hp: ph, password: p1 });
+    if (!r.ok || !(await sync(r.data))) {
+      Object.entries(r.rinci || {}).forEach(([k, m]) => FIELD[k] && fldErr(FIELD[k], m));
+      return toast(msg(r) || "Gagal memuat data", "err");
+    }
+    go("home");
+    toast("Akun berhasil dibuat");
+  };
+  A.logout = async () => {
+    await api("logout.php", "POST", {});
+    S = { cur: null, users: [], bookings: [] };
+    sel = null;
+    go("login");
+    toast("Anda telah keluar");
+  };
+
+  const _slot = A.slot;
+  A.slot = (t) => {
+    const x = byCell[V.floor + "|" + t.dataset.id];
+    if (x) RATE.Motor = RATE.Mobil = +x.tarif_per_jam;
+    _slot(t);
+  };
+  const p2 = (n) => String(n).padStart(2, "0");
+  const fmt = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  A.topay = async () => {
+    const x = sel && byCell[sel.f + "|" + sel.id];
+    if (!x) return;
+    const mulai = new Date(`${$("#bd")?.value || V.bk.date}T${$("#bt")?.value || V.bk.time}`);
+    const r = await api("reservasi.php", "POST", {
+      id_slot: +x.id_slot,
+      nomor_plat: ($("#bp")?.value || V.bk.plat || "").trim().toUpperCase(),
+      jenis_kendaraan: V.bk.jenis || "Mobil",
+      waktu_mulai: fmt(mulai),
+      waktu_selesai: fmt(new Date(+mulai + V.bk.dur * 36e5)),
+    });
+    if (!r.ok) return toast(msg(r), "err");
+    sel = null;
+    await sync();
+    go("payment", { id: "SP-" + r.data.id_reservasi, m: "QRIS" });
+  };
+  A.pay = async () => {
+    const b = getB(V.id),
+      r = await api("pembayaran.php", "POST", { id_reservasi: b.rid, metode_pembayaran: V.m });
+    await sync();
+    if (!r.ok) return toast(msg(r), "err"), r.status == 409 && go("denah");
+    go("tiket", { id: b.id });
+    toast("Pembayaran berhasil");
+  };
+  A.cancel = async () => {
+    await api("reservasi.php?id=" + getB(V.id).rid, "DELETE");
+    await sync();
+    toast("Booking dibatalkan");
+    go("denah");
+  };
+
+  const del = async (path, ask, done) => {
+    if (!confirm(ask)) return;
+    const r = await api(path, "DELETE");
+    if (!r.ok) return toast(msg(r), "err");
+    await sync();
+    render();
+    toast(done);
+  };
+  A.delb = (t) => del("reservasi.php?id=" + getB(t.dataset.id).rid, "Hapus booking " + t.dataset.id + "?", "Booking dihapus");
+  A.delu = (t) =>
+    del("pengendara.php?id=" + S.users.find((u) => u.telp == t.dataset.id).id, "Hapus pengguna ini beserta booking-nya?", "Pengguna dihapus");
+
+  ["ext", "fin", "afin", "addm", "addsv", "reset"].forEach((k) => (A[k] = () => toast("Fitur ini belum tersedia di server", "info")));
+
+  sync().then((ok) => ok && go(me().role == "admin" ? "admin" : "home"));
+})();
 const u0 = me();
 if (u0) V = { name: u0.role == "admin" ? "admin" : "home" };
 else S.cur = null;
