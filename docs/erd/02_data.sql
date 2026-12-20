@@ -24,16 +24,68 @@ VALUES
 INSERT INTO slot_parkir
 (id_slot, id_area, kode_slot,  status_slot)
 VALUES
+INSERT INTO slot_parkir
+(id_slot, id_area, kode_slot, status_slot)
+VALUES
+-- LT 1 - Blok A
 (1, 1, 'A-01', 'Tersedia'),
 (2, 1, 'A-02', 'Terisi'),
-(3, 2, 'B-01', 'Tersedia'),
-(4, 2, 'B-02', 'Tersedia'),
-(5, 3, 'C-01', 'Terisi'),
-(6, 3, 'C-02', 'Tersedia'),
-(7, 4, 'D-01', 'Tersedia'),
-(8, 4, 'D-02', 'Terisi'),
-(9, 5, 'E-01', 'Tersedia'),
-(10, 6, 'F-01', 'Tersedia');
+(3, 1, 'A-03', 'Tersedia'),
+(4, 1, 'A-04', 'Tersedia'),
+(5, 1, 'A-05', 'Tersedia'),
+(6, 1, 'A-06', 'Tersedia'),
+(7, 1, 'A-07', 'Tersedia'),
+(8, 1, 'A-08', 'Tersedia'),
+
+-- LT 1 - Blok B
+(9, 1, 'B-01', 'Tersedia'),
+(10, 1, 'B-02', 'Tersedia'),
+(11, 1, 'B-03', 'Tersedia'),
+(12, 1, 'B-04', 'Tersedia'),
+(13, 1, 'B-05', 'Tersedia'),
+(14, 1, 'B-06', 'Tersedia'),
+(15, 1, 'B-07', 'Tersedia'),
+(16, 1, 'B-08', 'Tersedia'),
+
+-- LT 2 - Blok A
+(17, 2, 'A-01', 'Tersedia'),
+(18, 2, 'A-02', 'Tersedia'),
+(19, 2, 'A-03', 'Tersedia'),
+(20, 2, 'A-04', 'Tersedia'),
+(21, 2, 'A-05', 'Tersedia'),
+(22, 2, 'A-06', 'Tersedia'),
+(23, 2, 'A-07', 'Tersedia'),
+(24, 2, 'A-08', 'Tersedia'),
+
+-- LT 2 - Blok B
+(25, 2, 'B-01', 'Terisi'),
+(26, 2, 'B-02', 'Tersedia'),
+(27, 2, 'B-03', 'Tersedia'),
+(28, 2, 'B-04', 'Tersedia'),
+(29, 2, 'B-05', 'Tersedia'),
+(30, 2, 'B-06', 'Tersedia'),
+(31, 2, 'B-07', 'Tersedia'),
+(32, 2, 'B-08', 'Tersedia'),
+
+-- LT 3 - Blok A
+(33, 3, 'A-01', 'Tersedia'),
+(34, 3, 'A-02', 'Tersedia'),
+(35, 3, 'A-03', 'Tersedia'),
+(36, 3, 'A-04', 'Tersedia'),
+(37, 3, 'A-05', 'Tersedia'),
+(38, 3, 'A-06', 'Tersedia'),
+(39, 3, 'A-07', 'Tersedia'),
+(40, 3, 'A-08', 'Tersedia'),
+
+-- LT 3 - Blok B
+(41, 3, 'B-01', 'Tersedia'),
+(42, 3, 'B-02', 'Tersedia'),
+(43, 3, 'B-03', 'Tersedia'),
+(44, 3, 'B-04', 'Tersedia'),
+(45, 3, 'B-05', 'Tersedia'),
+(46, 3, 'B-06', 'Tersedia'),
+(47, 3, 'B-07', 'Tersedia'),
+(48, 3, 'B-08', 'Tersedia');
 
 INSERT INTO reservasi
 (id_reservasi, id_pengendara, id_slot, nomor_plat,
