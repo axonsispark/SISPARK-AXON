@@ -22,7 +22,6 @@ if ($g) {
     galat(422, "Data tidak valid", $g);
 }
 
-kedaluwarsakan($pdo);
 $r = reservasi_cari($pdo, $idRes);
 if ($r === null || (int) $r["id_pengendara"] !== $u["id_pengendara"]) {
     galat(404, "Reservasi tidak ditemukan");
@@ -33,7 +32,6 @@ try {
 } catch (DomainException $e) {
     galat(409, match ($e->getMessage()) {
         "lunas" => "Reservasi sudah dibayar",
-        "tarif_tidak_ada" => "Tarif untuk slot ini belum tersedia",
         default => "Batas waktu pembayaran sudah lewat",
     });
 }

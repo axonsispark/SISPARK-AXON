@@ -1,26 +1,20 @@
 <?php
 declare(strict_types=1);
 
-const SLOT_SELECT = "SELECT s.id_slot, s.id_area, l.id_lokasi, l.nama_lokasi, a.lantai,
-                            s.kode_slot, s.jenis_slot, s.status_slot,
-                            t.tarif_per_jam, i.status_sensor
+const SLOT_SELECT = "SELECT s.id_slot, s.id_area, a.lantai, s.kode_slot, s.status_slot
                      FROM Slot_Parkir s
-                     JOIN Area_Parkir a ON a.id_area = s.id_area
-                     JOIN Lokasi_Parkir l ON l.id_lokasi = a.id_lokasi
-                     LEFT JOIN Tarif_Parkir t ON t.id_lokasi = l.id_lokasi AND t.jenis_slot = s.jenis_slot
-                     LEFT JOIN Sensor_IoT i ON i.id_slot = s.id_slot";
+                     JOIN Area_Parkir a ON a.id_area = s.id_area";
 
 function area_semua(PDO $pdo): array
 {
     return $pdo->query(
-        "SELECT a.id_area, l.id_lokasi, l.nama_lokasi, l.alamat, a.lantai,
+        "SELECT a.id_area, a.lantai,
                 COUNT(s.id_slot) AS total_slot,
                 COALESCE(SUM(s.status_slot = 'Tersedia'), 0) AS slot_tersedia
          FROM Area_Parkir a
-         JOIN Lokasi_Parkir l ON l.id_lokasi = a.id_lokasi
          LEFT JOIN Slot_Parkir s ON s.id_area = a.id_area
-         GROUP BY a.id_area, l.id_lokasi, l.nama_lokasi, l.alamat, a.lantai
-         ORDER BY l.id_lokasi, a.id_area"
+         GROUP BY a.id_area, a.lantai
+         ORDER BY a.id_area"
     )->fetchAll();
 }
 
@@ -41,43 +35,24 @@ function slot_cari(PDO $pdo, int $id): ?array
     return $st->fetch() ?: null;
 }
 
-function slot_tambah(PDO $pdo, int $id_area, string $kode, string $jenis, string $status): int
+function slot_tambah(PDO $pdo, int $id_area, string $kode, string $status): int
 {
-    $pdo->beginTransaction();
-    try {
-        $pdo->prepare("INSERT INTO Slot_Parkir (id_area, kode_slot, jenis_slot, status_slot) VALUES (:a, :k, :j, :s)")
-            ->execute([":a" => $id_area, ":k" => $kode, ":j" => $jenis, ":s" => $status]);
-        $id = (int) $pdo->lastInsertId();
-        $pdo->prepare("INSERT INTO Sensor_IoT (id_slot, status_sensor) VALUES (:s, 'Aktif')")->execute([":s" => $id]);
-        $pdo->commit();
-        return $id;
-    } catch (Throwable $e) {
-        $pdo->rollBack();
-        throw $e;
-    }
+    $pdo->prepare("INSERT INTO Slot_Parkir (id_area, kode_slot, status_slot) VALUES (:a, :k, :s)")
+        ->execute([":a" => $id_area, ":k" => $kode, ":s" => $status]);
+    return (int) $pdo->lastInsertId();
 }
 
-function slot_ubah(PDO $pdo, int $id, int $id_area, string $kode, string $jenis, string $status): void
+function slot_ubah(PDO $pdo, int $id, int $id_area, string $kode, string $status): void
 {
-    $st = $pdo->prepare(
-        "UPDATE Slot_Parkir SET id_area = :a, kode_slot = :k, jenis_slot = :j, status_slot = :s WHERE id_slot = :id"
-    );
-    $st->execute([":a" => $id_area, ":k" => $kode, ":j" => $jenis, ":s" => $status, ":id" => $id]);
+    $pdo->prepare("UPDATE Slot_Parkir SET id_area = :a, kode_slot = :k, status_slot = :s WHERE id_slot = :id")
+        ->execute([":a" => $id_area, ":k" => $kode, ":s" => $status, ":id" => $id]);
 }
 
 function slot_hapus(PDO $pdo, int $id): int
 {
-    $pdo->beginTransaction();
-    try {
-        $pdo->prepare("DELETE FROM Sensor_IoT WHERE id_slot = :id")->execute([":id" => $id]);
-        $st = $pdo->prepare("DELETE FROM Slot_Parkir WHERE id_slot = :id");
-        $st->execute([":id" => $id]);
-        $pdo->commit();
-        return $st->rowCount();
-    } catch (Throwable $e) {
-        $pdo->rollBack();
-        throw $e;
-    }
+    $st = $pdo->prepare("DELETE FROM Slot_Parkir WHERE id_slot = :id");
+    $st->execute([":id" => $id]);
+    return $st->rowCount();
 }
 
 function slot_kode_ada(PDO $pdo, int $id_area, string $kode, ?int $kecuali): bool

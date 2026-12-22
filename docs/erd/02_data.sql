@@ -2,7 +2,7 @@ USE sispark;
 
 -- Data yang ada merupakan data sementara ( dummy ) untuk keperluan tugas worksheet P21
 
-INSERT INTO pengendara
+INSERT INTO Pengendara
 (id_pengendara, nama, email, password, no_hp)
 VALUES
 (1, 'Andi Pratama', 'andi@example.com', 'hash_password_andi', '081234567801'),
@@ -13,18 +13,15 @@ VALUES
 
 
 
-INSERT INTO area_parkir
+INSERT INTO Area_Parkir
 (id_area, lantai)
 VALUES
 (1, 'Lantai 1'),
 (2, 'Lantai 2'),
-(3, 'Lantai 3'),
+(3, 'Lantai 3');
 
 
-INSERT INTO slot_parkir
-(id_slot, id_area, kode_slot,  status_slot)
-VALUES
-INSERT INTO slot_parkir
+INSERT INTO Slot_Parkir
 (id_slot, id_area, kode_slot, status_slot)
 VALUES
 -- LT 1 - Blok A
@@ -87,7 +84,7 @@ VALUES
 (47, 3, 'B-07', 'Tersedia'),
 (48, 3, 'B-08', 'Tersedia');
 
-INSERT INTO reservasi
+INSERT INTO Reservasi
 (id_reservasi, id_pengendara, id_slot, nomor_plat,
  jenis_kendaraan, tanggal_pemesanan, jam_masuk, durasi_parkir)
 VALUES
@@ -112,7 +109,7 @@ VALUES
 (7, 2, 8, 'AB 2345 DE', 'Mobil',
  '2026-11-28 09:00:00', '2026-11-28 10:00:00', 2);
 
-INSERT INTO pembayaran
+INSERT INTO Pembayaran
 (id_pembayaran, id_reservasi, tarif_parkir,
  metode_pembayaran, status_pembayaran,
  tanggal_pembayaran, batas_pembayaran)
