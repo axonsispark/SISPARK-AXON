@@ -12,3 +12,5 @@ $pdo = new PDO(
         PDO::ATTR_EMULATE_PREPARES   => false,
     ]
 );
+
+$pdo->exec("SET time_zone = '+07:00'");

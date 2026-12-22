@@ -492,16 +492,10 @@ const VIEWS = {
         <form class="sheet" data-submit="login">
           <h2>Masuk ke Akun</h2>
           <p class="mut" style="margin-bottom:8px">Silakan masukkan kredensial Anda untuk melanjutkan.</p>
-          ${fld("em", "Email / No. Telp", "text", "Masukkan email atau no. telp")}
+          ${fld("em", "Email", "email", "Masukkan email")}
           ${pwFld("pw", "Password")}
           <button class="btn" type="submit">Masuk</button>
           <p class="c mut" style="margin-top:12px">Belum punya akun? <button type="button" class="lnk" data-act="go" data-v="register">Daftar Sekarang</button></p>
-          
-          <div class="hint">
-            <b>Akun Demo</b><br>
-            <b>User:</b> axon@gmail.com <br> <b>Pass:</b> 123456<br><br>
-            <b>Admin:</b> admin <br> <b>Pass:</b> admin
-          </div>
         </form>
       </div>
     </div>`,
@@ -521,8 +515,9 @@ const VIEWS = {
           ${fld("rn", "Nama lengkap", "text", "Contoh: Budi Santoso")}
           ${fld("rm", "No. Telp / WhatsApp", "tel", "081234567890")}
           ${fld("re", "Email", "email", "nama@gmail.com")}
-          ${pwFld("r1", "Password (min. 6 karakter)")}
+          ${pwFld("r1", "Password (min. 8 karakter)")}
           ${pwFld("r2", "Konfirmasi password")}
+          ${fld("rk", "Kode admin (kosongkan jika bukan admin)", "password")}
         </div>
 
         <button class="btn" type="submit" style="margin-top:4px">Daftar Sekarang</button>
@@ -1630,7 +1625,13 @@ document.addEventListener("keydown", (e) => {
   };
   const msg = (r) => (r.rinci ? Object.values(r.rinci).join(". ") : r.pesan);
   const ms = (s) => new Date(s.replace(" ", "T")).getTime();
-  const ST = { "Menunggu Pembayaran": "pending", Dikonfirmasi: "aktif", Berlangsung: "aktif", Selesai: "selesai" };
+  // Server memakai waktu WIB
+  const wib = (s) => ms(s + "+07:00");
+  const status_ui = (r) => {
+    if (r.status_pembayaran === "Berhasil")
+      return Date.now() < wib(r.jam_masuk) + r.durasi_parkir * 36e5 ? "aktif" : "selesai";
+    return +r.kedaluwarsa ? null : "pending";
+  };
 
   async function sync(me0) {
     const m = me0 ? { ok: true, data: me0 } : await api("me.php");
@@ -1658,7 +1659,6 @@ document.addEventListener("keydown", (e) => {
           });
         BASE[f] = SL.filter((c) => (byCell[f + "|" + c] || { status_slot: "Terisi" }).status_slot === "Terisi");
       });
-      RATE.Motor = RATE.Mobil = Math.min(...s.data.map((x) => +x.tarif_per_jam));
     }
     const key = {};
     S.users = [m.data, ...(pg.ok ? pg.data.filter((p) => p.id_pengendara !== m.data.id_pengendara) : [])].map((p) => {
@@ -1672,7 +1672,7 @@ document.addEventListener("keydown", (e) => {
       S.bookings = rv.data
         .map((r) => {
           const sl = slotMap[r.id_slot],
-            status = ST[r.status_reservasi];
+            status = status_ui(r);
           return (
             sl &&
             status && {
@@ -1684,13 +1684,13 @@ document.addEventListener("keydown", (e) => {
               jenis: r.jenis_kendaraan,
               f: sl.f,
               slot: sl.cell,
-              date: r.waktu_mulai.slice(0, 10),
-              time: r.waktu_mulai.slice(11, 16),
-              dur: Math.max(1, Math.ceil((ms(r.waktu_selesai) - ms(r.waktu_mulai)) / 36e5)),
-              rate: +r.tarif_per_jam,
-              total: +r.tarif_parkir,
+              date: r.jam_masuk.slice(0, 10),
+              time: r.jam_masuk.slice(11, 16),
+              dur: +r.durasi_parkir,
+              rate: RATE[r.jenis_kendaraan],
+              total: r.tarif_parkir != null ? +r.tarif_parkir : RATE[r.jenis_kendaraan] * r.durasi_parkir + FEE,
               status,
-              created: ms(r.waktu_pemesanan),
+              created: wib(r.batas_pembayaran) - 9e5,
               method: r.metode_pembayaran || "QRIS",
             }
           );
@@ -1706,7 +1706,7 @@ document.addEventListener("keydown", (e) => {
     if (S.cur && n != "booking" && Date.now() - last > 1500) sync().then(() => V.name == n && render());
   };
 
-  const FIELD = { nama: "rn", no_hp: "rm", email: "re", password: "r1" };
+  const FIELD = { nama: "rn", no_hp: "rm", email: "re", password: "r1", kode_admin: "rk" };
   A.login = async () => {
     const v = $("#em").value.trim().toLowerCase(),
       p = $("#pw").value;
@@ -1717,16 +1717,16 @@ document.addEventListener("keydown", (e) => {
     toast("Selamat datang, " + me().nama.split(" ")[0]);
   };
   A.register = async () => {
-    const ids = ["rn", "rm", "re", "r1", "r2"];
+    const ids = ["rn", "rm", "re", "r1", "r2", "rk"];
     clearErrs(ids);
-    const [n, ph, e, p1, p2] = ids.map((id) => $("#" + id).value.trim());
+    const [n, ph, e, p1, p2, kode] = ids.map((id) => $("#" + id).value.trim());
     if (p1 !== p2) return fldErr("r2", "Konfirmasi tidak sama dengan password");
-    const r = await api("register.php", "POST", { nama: n, email: e.toLowerCase(), no_hp: ph, password: p1 });
+    const r = await api("register.php", "POST", { nama: n, email: e.toLowerCase(), no_hp: ph, password: p1, ...(kode && { peran: "admin", kode_admin: kode }) });
     if (!r.ok || !(await sync(r.data))) {
       Object.entries(r.rinci || {}).forEach(([k, m]) => FIELD[k] && fldErr(FIELD[k], m));
       return toast(msg(r) || "Gagal memuat data", "err");
     }
-    go("home");
+    go(me().role == "admin" ? "admin" : "home");
     toast("Akun berhasil dibuat");
   };
   A.logout = async () => {
@@ -1737,24 +1737,15 @@ document.addEventListener("keydown", (e) => {
     toast("Anda telah keluar");
   };
 
-  const _slot = A.slot;
-  A.slot = (t) => {
-    const x = byCell[V.floor + "|" + t.dataset.id];
-    if (x) RATE.Motor = RATE.Mobil = +x.tarif_per_jam;
-    _slot(t);
-  };
-  const p2 = (n) => String(n).padStart(2, "0");
-  const fmt = (d) => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
   A.topay = async () => {
     const x = sel && byCell[sel.f + "|" + sel.id];
     if (!x) return;
-    const mulai = new Date(`${$("#bd")?.value || V.bk.date}T${$("#bt")?.value || V.bk.time}`);
     const r = await api("reservasi.php", "POST", {
       id_slot: +x.id_slot,
       nomor_plat: ($("#bp")?.value || V.bk.plat || "").trim().toUpperCase(),
       jenis_kendaraan: V.bk.jenis || "Mobil",
-      waktu_mulai: fmt(mulai),
-      waktu_selesai: fmt(new Date(+mulai + V.bk.dur * 36e5)),
+      jam_masuk: `${$("#bd")?.value || V.bk.date} ${$("#bt")?.value || V.bk.time}`,
+      durasi_parkir: V.bk.dur,
     });
     if (!r.ok) return toast(msg(r), "err");
     sel = null;
@@ -1796,3 +1787,4 @@ const u0 = me();
 if (u0) V = { name: u0.role == "admin" ? "admin" : "home" };
 else S.cur = null;
 render();
+
