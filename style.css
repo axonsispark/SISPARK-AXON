@@ -1346,9 +1346,13 @@ a,
   position: relative;
   background: #fff;
   border-radius: 24px;
-  overflow: hidden;
+  overflow: visible;
   box-shadow: var(--shadow-md);
   margin-bottom: 8px;
+}
+
+.profile-bg {
+  border-radius: 24px 24px 0 0;
 }
 .profile-bg {
   height: 110px;
