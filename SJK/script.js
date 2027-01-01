@@ -909,15 +909,14 @@ const VIEWS = {
           <div class="card">
             <h3>Pengaturan Akun</h3>
             <div class="menu-list">
-              <button class="menu-item" data-act="mock_feature" data-feat="Ubah Profil"><span class="mi-left"><span class="mi-ico">👤</span> Ubah Profil</span> <span class="chevron">›</span></button>
-              <button class="menu-item" data-act="mock_feature" data-feat="Metode Pembayaran"><span class="mi-left"><span class="mi-ico">💳</span> Metode Pembayaran</span> <span class="chevron">›</span></button>
-              <button class="menu-item" data-act="mock_feature" data-feat="Notifikasi"><span class="mi-left"><span class="mi-ico">🔔</span> Notifikasi</span> <span class="chevron">›</span></button>
-              <button class="menu-item" data-act="mock_feature" data-feat="Keamanan"><span class="mi-left"><span class="mi-ico">🛡️</span> Keamanan</span> <span class="chevron">›</span></button>
+              <button class="menu-item" data-act="edit_profile"><span class="mi-left"><span class="mi-ico">👤</span> Ubah Profil</span> <span class="chevron">›</span></button>
+              <button class="menu-item" data-act="payment_settings"><span class="mi-left"><span class="mi-ico">💳</span> Metode Pembayaran</span> <span class="chevron">›</span></button>
+              <button class="menu-item" data-act="notification_settings"><span class="mi-left"><span class="mi-ico">🔔</span> Notifikasi</span> <span class="chevron">›</span></button>
+              <button class="menu-item" data-act="security_settings"><span class="mi-left"><span class="mi-ico">🛡️</span> Keamanan</span> <span class="chevron">›</span></button>
             </div>
           </div>
           
           <div style="display:flex; flex-direction:column; gap:12px; margin-top:16px">
-            <button class="btn o" style="box-shadow:none;color:var(--mut);border-color:var(--line)" data-act="reset">Reset data demo</button>
             <button class="btn d" data-act="logout">${ic("out", 18)} Keluar Akun</button>
           </div>
         </div>
@@ -1127,6 +1126,7 @@ function go(name, o = {}) {
   if (name == "booking" && !sel) name = "denah";
   const keep = { floor: V.floor, fl: V.fl, tab: V.tab };
   V = { ...keep, name, ...o };
+  if (name === "payment" && !o.m) V.m = localStorage.getItem("sispark_payment_method") || "QRIS";
   render();
 }
 
@@ -1350,7 +1350,7 @@ const A = {
     S.bookings.push(bk);
     save();
     sel = null;
-    go("payment", { id: bk.id, m: "QRIS" });
+    go("payment", { id: bk.id });
   },
 
   pm(t) {
@@ -1420,10 +1420,6 @@ const A = {
       `<h3>Info Tarif Parkir</h3>${kv("Motor", rp(RATE.Motor) + " / jam")}${kv("Mobil", rp(RATE.Mobil) + " / jam")}${kv("Biaya layanan", rp(FEE) + " / booking")}<small>Maksimal durasi booking 12 jam. Slot menunggu pembayaran ditahan 15 menit.</small><button class="btn" data-act="close">Mengerti</button>`,
     ),
 
-  mock_feature: (t) => {
-    toast("Fitur " + t.dataset.feat + " segera hadir!", "info");
-  },
-
   close: closeM,
 
   logout() {
@@ -1432,15 +1428,6 @@ const A = {
     save();
     go("login");
     toast("Anda telah keluar");
-  },
-
-  reset() {
-    if (!confirm("Hapus semua data demo dan mulai dari awal?")) return;
-    localStorage.removeItem(KEY);
-    S = seed();
-    sel = null;
-    go("login");
-    toast("Data demo direset");
   },
 
   tab: (t) => {
@@ -1707,6 +1694,71 @@ document.addEventListener("keydown", (e) => {
   };
 
   const FIELD = { nama: "rn", no_hp: "rm", email: "re", password: "r1", kode_admin: "rk" };
+  const prefKey = () => "sispark_settings_" + (me()?.id || me()?.email || "account");
+  const readPrefs = () => {
+    try { return JSON.parse(localStorage.getItem(prefKey())) || {}; } catch (_) { return {}; }
+  };
+  const savePrefs = (value) => localStorage.setItem(prefKey(), JSON.stringify(value));
+
+   A.edit_profile = () => {
+    const u = me();
+    modal(`<h3>Ubah Profil</h3>
+      <form data-submit="save_profile">
+        ${fld("profile_name", "Nama", "text", "Nama lengkap", u.nama)}
+        ${fld("profile_email", "Email", "email", "nama@email.com", u.email)}
+        ${fld("profile_phone", "No. HP / WhatsApp", "tel", "08xxxxxxxxxx", String(u.telp || "").startsWith("id") ? "" : u.telp)}
+        <div class="row2"><button type="button" class="btn o" data-act="close">Batal</button><button class="btn" type="submit">Simpan Perubahan</button></div>
+      </form>`);
+  };
+  A.save_profile = async () => {
+    const body = { nama: $("#profile_name").value.trim(), email: $("#profile_email").value.trim().toLowerCase(), no_hp: $("#profile_phone").value.trim() };
+    if (!body.nama || !body.email) return toast("Nama dan email wajib diisi", "err");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email)) return toast("Format email tidak valid", "err");
+    const r = await api("profil.php", "PUT", body);
+    if (!r.ok) return toast(msg(r) || "Profil gagal diperbarui", "err");
+    await sync(r.data);
+    closeM(); render(); toast("Profil berhasil diperbarui");
+  };
+  A.payment_settings = () => {
+    const current = localStorage.getItem("sispark_payment_method") || "QRIS";
+    const methods = ["QRIS", "E-Wallet", "Virtual Account"];
+    modal(`<h3>Metode Pembayaran</h3><p class="mut">Pilih metode yang akan dipilih otomatis saat melakukan pembayaran. Metode masih dapat diganti pada halaman pembayaran.</p>
+      <label class="fld">Metode utama<select id="preferred_payment">${methods.map(m => `<option ${current === m ? "selected" : ""}>${m}</option>`).join("")}</select></label>
+      <div class="row2"><button class="btn o" data-act="close">Batal</button><button class="btn" data-act="save_payment_settings">Simpan</button></div>`);
+  };
+  A.save_payment_settings = () => {
+    localStorage.setItem("sispark_payment_method", $("#preferred_payment").value);
+    closeM(); toast("Metode pembayaran utama disimpan");
+  };
+  A.notification_settings = () => {
+    const p = readPrefs(), defaults = { booking: true, payment: true, reminder: true };
+    const n = { ...defaults, ...(p.notifications || {}) };
+    modal(`<h3>Notifikasi</h3><p class="mut">Atur jenis pemberitahuan yang ingin diaktifkan pada akun ini.</p>
+      <label><input type="checkbox" id="notif_booking" ${n.booking ? "checked" : ""}> Informasi status booking</label>
+      <label><input type="checkbox" id="notif_payment" ${n.payment ? "checked" : ""}> Informasi pembayaran</label>
+      <label><input type="checkbox" id="notif_reminder" ${n.reminder ? "checked" : ""}> Pengingat jadwal parkir</label>
+      <small class="mut">Preferensi disimpan pada browser/perangkat ini. Pengiriman notifikasi otomatis belum diaktifkan oleh server.</small>
+      <div class="row2"><button class="btn o" data-act="close">Batal</button><button class="btn" data-act="save_notifications">Simpan</button></div>`);
+  };
+  A.save_notifications = () => {
+    const p = readPrefs();
+    p.notifications = { booking: $("#notif_booking").checked, payment: $("#notif_payment").checked, reminder: $("#notif_reminder").checked };
+    savePrefs(p); closeM(); toast("Preferensi notifikasi disimpan");
+  };
+  A.security_settings = () => modal(`<h3>Keamanan Akun</h3><form data-submit="change_password">
+      ${pwFld("current_password", "Password saat ini")}
+      ${pwFld("new_password", "Password baru (minimal 8 karakter)")}
+      ${pwFld("confirm_password", "Konfirmasi password baru")}
+      <div class="row2"><button type="button" class="btn o" data-act="close">Batal</button><button class="btn" type="submit">Ubah Password</button></div>
+    </form>`);
+  A.change_password = async () => {
+    const current_password = $("#current_password").value, new_password = $("#new_password").value, confirm_password = $("#confirm_password").value;
+    if (new_password.length < 8) return toast("Password baru minimal 8 karakter", "err");
+    if (new_password !== confirm_password) return toast("Konfirmasi password tidak sama", "err");
+    const r = await api("keamanan.php", "POST", { current_password, new_password });
+    if (!r.ok) return toast(msg(r) || "Password gagal diubah", "err");
+    closeM(); toast("Password berhasil diubah");
+  };
   A.login = async () => {
     const v = $("#em").value.trim().toLowerCase(),
       p = $("#pw").value;
@@ -1779,8 +1831,7 @@ document.addEventListener("keydown", (e) => {
   A.delu = (t) =>
     del("pengendara.php?id=" + S.users.find((u) => u.telp == t.dataset.id).id, "Hapus pengguna ini beserta booking-nya?", "Pengguna dihapus");
 
-  ["ext", "fin", "afin", "addm", "addsv", "reset"].forEach((k) => (A[k] = () => toast("Fitur ini belum tersedia di server", "info")));
-
+  ["ext", "fin", "afin", "addm", "addsv"].forEach((k) => (A[k] = () => toast("Fitur ini belum tersedia di server", "info")));
   sync().then((ok) => ok && go(me().role == "admin" ? "admin" : "home"));
 })();
 const u0 = me();

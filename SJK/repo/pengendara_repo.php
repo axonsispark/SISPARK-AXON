@@ -48,3 +48,14 @@ function pengendara_hapus(PDO $pdo, int $id): int
         throw $e;
     }
 }
+function pengendara_ubah_profil(PDO $pdo, int $id, string $nama, string $email, ?string $noHp): void
+{
+    $st = $pdo->prepare("UPDATE Pengendara SET nama = :n, email = :e, no_hp = :hp WHERE id_pengendara = :id");
+    $st->execute([":n" => $nama, ":e" => $email, ":hp" => $noHp, ":id" => $id]);
+}
+
+function pengendara_ubah_password(PDO $pdo, int $id, string $password): void
+{
+    $st = $pdo->prepare("UPDATE Pengendara SET password = :pw WHERE id_pengendara = :id");
+    $st->execute([":pw" => password_hash($password, PASSWORD_DEFAULT), ":id" => $id]);
+}
