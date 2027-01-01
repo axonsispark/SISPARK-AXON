@@ -16,8 +16,11 @@ CREATE TABLE Pengendara (
 ) ENGINE=InnoDB;
 
 CREATE TABLE Area_Parkir (
-    id_area INT AUTO_INCREMENT PRIMARY KEY,
-    area VARCHAR(100) NOT NULL
+    id_area INT AUTO_INCREMENT,
+    lantai VARCHAR(20) NOT NULL,
+
+    CONSTRAINT pk_area_parkir
+        PRIMARY KEY (id_area)
 ) ENGINE=InnoDB;
 
 CREATE TABLE Slot_Parkir (

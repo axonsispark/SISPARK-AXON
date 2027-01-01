@@ -4,12 +4,10 @@ require __DIR__ . "/../api_helpers.php";
 require __DIR__ . "/../db.php";
 require __DIR__ . "/../validasi.php";
 require __DIR__ . "/../repo/slot_repo.php";
-require __DIR__ . "/../repo/reservasi_repo.php";
 
 $m = metode(["GET", "POST", "PUT", "DELETE"]);
 
 if ($m === "GET") {
-    kedaluwarsakan($pdo);
     $id = id_dari_query();
     if ($id !== null) {
         $s = slot_cari($pdo, $id) ?? kirim_json(404, ["pesan" => "Slot tidak ditemukan"]);
@@ -38,11 +36,11 @@ try {
         galat(409, "Kode slot sudah ada di area tersebut");
     }
     if ($m === "POST") {
-        $baru = slot_tambah($pdo, $b["id_area"], teks($b, "kode_slot"), $b["jenis_slot"], $b["status_slot"]);
+        $baru = slot_tambah($pdo, $b["id_area"], teks($b, "kode_slot"), $b["status_slot"]);
         kirim_json(201, ["data" => slot_cari($pdo, $baru)]);
     }
     slot_cari($pdo, $id) ?? galat(404, "Slot tidak ditemukan");
-    slot_ubah($pdo, $id, $b["id_area"], teks($b, "kode_slot"), $b["jenis_slot"], $b["status_slot"]);
+    slot_ubah($pdo, $id, $b["id_area"], teks($b, "kode_slot"), $b["status_slot"]);
     kirim_json(200, ["data" => slot_cari($pdo, $id)]);
 } catch (PDOException $e) {
     match (kode_mysql($e)) {

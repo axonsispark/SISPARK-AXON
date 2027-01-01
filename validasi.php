@@ -3,8 +3,9 @@ declare(strict_types=1);
 
 const METODE_BAYAR    = ["QRIS", "E-Wallet", "Virtual Account", "Kartu Debit"];
 const STATUS_SLOT     = ["Tersedia", "Terisi"];
-const JENIS_SLOT      = ["Reguler", "VIP"];
 const JENIS_KENDARAAN = ["Motor", "Mobil"];
+const TARIF_PER_JAM  = ["Motor" => 2000, "Mobil" => 5000];
+const BIAYA_LAYANAN  = 2000;
 
 function validasi_registrasi(string $nama, string $email, string $no_hp, string $password): array
 {
@@ -47,27 +48,22 @@ function validasi_reservasi(array $b, bool $denganSlot): array
     if (!in_array(teks($b, "jenis_kendaraan"), JENIS_KENDARAAN, true)) {
         $g["jenis_kendaraan"] = "Jenis kendaraan harus Motor atau Mobil";
     }
-
-    $mulai = waktu_parse(teks($b, "waktu_mulai"));
-    $selesai = waktu_parse(teks($b, "waktu_selesai"));
+    $masuk = waktu_parse(teks($b, "jam_masuk"));
     $awalJamIni = new DateTimeImmutable(date("Y-m-d H:00:00"));
-    if ($mulai === null) {
-        $g["waktu_mulai"] = "Format waktu_mulai: YYYY-MM-DD HH:MM";
-    } elseif ($mulai < $awalJamIni || $mulai > $awalJamIni->modify("+7 days")) {
-        $g["waktu_mulai"] = "waktu_mulai tidak boleh di masa lalu dan maksimal 7 hari ke depan";
+    if ($masuk === null) {
+        $g["jam_masuk"] = "Format jam_masuk: YYYY-MM-DD HH:MM";
+    } elseif ($masuk < $awalJamIni || $masuk > $awalJamIni->modify("+7 days")) {
+        $g["jam_masuk"] = "jam_masuk tidak boleh di masa lalu dan maksimal 7 hari ke depan";
     }
-    if ($selesai === null) {
-        $g["waktu_selesai"] = "Format waktu_selesai: YYYY-MM-DD HH:MM";
-    } elseif ($mulai !== null && ($selesai <= $mulai || $selesai > $mulai->modify("+12 hours"))) {
-        $g["waktu_selesai"] = "waktu_selesai harus setelah waktu_mulai, durasi maksimal 12 jam";
+    if (!is_int($b["durasi_parkir"] ?? null) || $b["durasi_parkir"] < 1 || $b["durasi_parkir"] > 12) {
+        $g["durasi_parkir"] = "durasi_parkir 1-12 jam";
     }
     return $g;
 }
 
-function hitung_tarif(float $tarif_per_jam, string $mulai, string $selesai): float
+function hitung_tarif(string $jenis, int $durasi): float
 {
-    $menit = (strtotime($selesai) - strtotime($mulai)) / 60;
-    return $tarif_per_jam * max(1, (int) ceil($menit / 60));
+    return (float) (TARIF_PER_JAM[$jenis] * $durasi + BIAYA_LAYANAN);
 }
 
 function validasi_slot(array $b): array
@@ -79,9 +75,6 @@ function validasi_slot(array $b): array
     $kode = teks($b, "kode_slot");
     if ($kode === "" || mb_strlen($kode) > 20) {
         $g["kode_slot"] = "kode_slot wajib diisi, maksimal 20 karakter";
-    }
-    if (!in_array($b["jenis_slot"] ?? null, JENIS_SLOT, true)) {
-        $g["jenis_slot"] = "jenis_slot harus " . implode(" atau ", JENIS_SLOT);
     }
     if (!in_array($b["status_slot"] ?? null, STATUS_SLOT, true)) {
         $g["status_slot"] = "status_slot harus " . implode(" atau ", STATUS_SLOT);

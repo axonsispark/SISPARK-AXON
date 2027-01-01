@@ -8,18 +8,14 @@ USE sispark;
 -- Total Baris : 7 Baris
 
 SELECT
-    lp.nama_lokasi,
     ap.lantai,
     sp.kode_slot,
-    sp.jenis_slot,
     sp.status_slot
-FROM lokasi_parkir AS lp
-JOIN area_parkir AS ap
-    ON lp.id_lokasi = ap.id_lokasi
-JOIN slot_parkir AS sp
+FROM Area_Parkir AS ap
+JOIN Slot_Parkir AS sp
     ON ap.id_area = sp.id_area
 WHERE sp.status_slot = 'Tersedia'
-ORDER BY lp.nama_lokasi, ap.lantai, sp.kode_slot;
+ORDER BY ap.lantai, sp.kode_slot;
 
 -- 2. Pertanyaan Bisnis:
 -- Reservasi mana saja yang belum memiliki data pembayaran?
@@ -31,15 +27,15 @@ SELECT
     r.id_reservasi,
     p.nama AS nama_pengendara,
     r.nomor_plat,
-    r.waktu_pemesanan,
-    r.status_reservasi
-FROM reservasi AS r
-JOIN pengendara AS p
+    r.tanggal_pemesanan,
+    r.jam_masuk
+FROM Reservasi AS r
+JOIN Pengendara AS p
     ON r.id_pengendara = p.id_pengendara
-LEFT JOIN pembayaran AS pb
+LEFT JOIN Pembayaran AS pb
     ON r.id_reservasi = pb.id_reservasi
 WHERE pb.id_pembayaran IS NULL
-ORDER BY r.waktu_pemesanan DESC;
+ORDER BY r.tanggal_pemesanan DESC;
 
 -- 3. Pertanyaan Bisnis:
 -- Lokasi parkir mana saja yang masih memiliki minimal
@@ -48,16 +44,14 @@ ORDER BY r.waktu_pemesanan DESC;
 -- Teknik: JOIN, GROUP BY, HAVING
 -- Total Baris : 3 Baris
 SELECT
-    lp.id_lokasi,
-    lp.nama_lokasi,
+    ap.id_area,
+    ap.lantai,
     COUNT(sp.id_slot) AS jumlah_slot_tersedia
-FROM lokasi_parkir AS lp
-JOIN area_parkir AS ap
-    ON lp.id_lokasi = ap.id_lokasi
-JOIN slot_parkir AS sp
+FROM Area_Parkir AS ap
+JOIN Slot_Parkir AS sp
     ON ap.id_area = sp.id_area
 WHERE sp.status_slot = 'Tersedia'
-GROUP BY lp.id_lokasi, lp.nama_lokasi
+GROUP BY ap.id_area, ap.lantai
 HAVING COUNT(sp.id_slot) >= 3 -- Misal yang dicari minimal 3 slot parkir
 ORDER BY jumlah_slot_tersedia DESC;
 
@@ -69,20 +63,21 @@ ORDER BY jumlah_slot_tersedia DESC;
 -- Total Baris : 10 baris
 
 SELECT
-    lp.nama_lokasi,
+    r.id_reservasi,
     ap.lantai,
     sp.kode_slot,
-    sp.jenis_slot,
-    tp.tarif_per_jam
-FROM slot_parkir AS sp
-JOIN area_parkir AS ap
+    r.jenis_kendaraan,
+    r.durasi_parkir,
+    pb.tarif_parkir
+FROM Reservasi AS r
+JOIN Slot_Parkir AS sp
+    ON r.id_slot = sp.id_slot
+JOIN Area_Parkir AS ap
     ON sp.id_area = ap.id_area
-JOIN lokasi_parkir AS lp
-    ON ap.id_lokasi = lp.id_lokasi
-JOIN tarif_parkir AS tp
-    ON lp.id_lokasi = tp.id_lokasi
-   AND sp.jenis_slot = tp.jenis_slot
-ORDER BY lp.nama_lokasi, sp.jenis_slot, sp.kode_slot;
+JOIN Pembayaran AS pb
+    ON r.id_reservasi = pb.id_reservasi
+WHERE pb.status_pembayaran = 'Berhasil'
+ORDER BY r.id_reservasi;
 
 -- 5. Pertanyaan Bisnis:
 -- Bagaimana rincian pembayaran suatu reservasi,
@@ -94,18 +89,16 @@ ORDER BY lp.nama_lokasi, sp.jenis_slot, sp.kode_slot;
 SELECT
     r.id_reservasi,
     r.nomor_plat,
-    tp.jenis_slot,
-    tp.tarif_per_jam,
+    r.jenis_kendaraan,
+    r.durasi_parkir,
     pb.tarif_parkir AS total_pembayaran,
     pb.metode_pembayaran,
     pb.status_pembayaran,
     pb.tanggal_pembayaran,
     pb.batas_pembayaran
-FROM reservasi AS r
-JOIN pembayaran AS pb
+FROM Reservasi AS r
+JOIN Pembayaran AS pb
     ON r.id_reservasi = pb.id_reservasi
-JOIN tarif_parkir AS tp
-    ON pb.id_tarif = tp.id_tarif
 ORDER BY r.id_reservasi;
 
 -- 6. Pertanyaan Bisnis:
@@ -120,19 +113,17 @@ SELECT
     p.nama AS nama_pengendara,
     r.id_reservasi,
     r.nomor_plat,
-    r.waktu_mulai,
-    r.waktu_selesai,
-    r.waktu_masuk,
-    r.waktu_keluar,
-    r.status_reservasi,
+    r.tanggal_pemesanan,
+    r.jam_masuk,
+    r.durasi_parkir,
     pb.status_pembayaran,
     pb.tarif_parkir AS total_pembayaran
-FROM pengendara AS p
-JOIN reservasi AS r
+FROM Pengendara AS p
+JOIN Reservasi AS r
     ON p.id_pengendara = r.id_pengendara
-LEFT JOIN pembayaran AS pb
+LEFT JOIN Pembayaran AS pb
     ON r.id_reservasi = pb.id_reservasi
-ORDER BY p.nama, r.waktu_pemesanan DESC;
+ORDER BY p.nama, r.tanggal_pemesanan DESC;
 
 -- 7. Pertanyaan Bisnis:
 -- Apakah terdapat slot parkir yang tidak memiliki reservasi
@@ -142,26 +133,23 @@ ORDER BY p.nama, r.waktu_pemesanan DESC;
 -- Total Baris : 6 Baris
 
 SELECT
-    lp.nama_lokasi,
     ap.lantai,
     sp.id_slot,
     sp.kode_slot,
-    sp.jenis_slot,
     sp.status_slot
-FROM slot_parkir AS sp
-JOIN area_parkir AS ap
+FROM Slot_Parkir AS sp
+JOIN Area_Parkir AS ap
     ON sp.id_area = ap.id_area
-JOIN lokasi_parkir AS lp
-    ON ap.id_lokasi = lp.id_lokasi
 WHERE sp.status_slot = 'Tersedia'
   AND NOT EXISTS (
       SELECT 1
-      FROM reservasi AS r
+      FROM Reservasi AS r
+      LEFT JOIN Pembayaran AS pb
+          ON r.id_reservasi = pb.id_reservasi
       WHERE r.id_slot = sp.id_slot
-        AND r.status_reservasi IN (
-            'Menunggu Pembayaran',
-            'Dikonfirmasi',
-            'Berlangsung'
-        )
+        AND DATE_ADD(r.jam_masuk, INTERVAL r.durasi_parkir HOUR) > NOW()
+        AND (pb.status_pembayaran = 'Berhasil'
+             OR NOW() < COALESCE(pb.batas_pembayaran,
+                                 DATE_ADD(r.tanggal_pemesanan, INTERVAL 15 MINUTE)))
   )
-ORDER BY lp.nama_lokasi, ap.lantai, sp.kode_slot;
+ORDER BY ap.lantai, sp.kode_slot;

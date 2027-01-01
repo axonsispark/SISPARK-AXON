@@ -8,7 +8,6 @@ require __DIR__ . "/../repo/reservasi_repo.php";
 $m = metode(["GET", "POST", "PUT", "DELETE"]);
 $u = wajib_login();
 $admin = $u["peran"] === "admin";
-kedaluwarsakan($pdo);
 
 function reservasi_milik(PDO $pdo, int $id, array $u): array
 {
@@ -29,8 +28,8 @@ function data_reservasi(array $b, bool $denganSlot): array
         "id_slot" => $b["id_slot"] ?? 0,
         "nomor_plat" => preg_replace('/\s+/', ' ', strtoupper(teks($b, "nomor_plat"))),
         "jenis_kendaraan" => teks($b, "jenis_kendaraan"),
-        "waktu_mulai" => waktu_parse(teks($b, "waktu_mulai"))->format("Y-m-d H:i:00"),
-        "waktu_selesai" => waktu_parse(teks($b, "waktu_selesai"))->format("Y-m-d H:i:00"),
+        "jam_masuk" => waktu_parse(teks($b, "jam_masuk"))->format("Y-m-d H:i:00"),
+        "durasi_parkir" => $b["durasi_parkir"],
     ];
 }
 
@@ -59,8 +58,8 @@ switch ($m) {
     case "PUT":
         $id ?? galat(400, "Parameter id wajib untuk PUT");
         $r = reservasi_milik($pdo, $id, $u);
-        if ($r["status_reservasi"] !== "Menunggu Pembayaran") {
-            galat(409, "Reservasi yang sudah dibayar, selesai, atau dibatalkan tidak dapat diubah");
+        if (!reservasi_belum_dibayar($r)) {
+            galat(409, "Reservasi yang sudah dibayar atau kedaluwarsa tidak dapat diubah");
         }
         $d = data_reservasi(baca_json(), false);
         try {
