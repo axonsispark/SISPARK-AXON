@@ -48,6 +48,7 @@ CREATE TABLE Reservasi (
     tanggal_pemesanan DATETIME NOT NULL,
     jam_masuk DATETIME NULL,
     durasi_parkir INT UNSIGNED NOT NULL,
+    status_parkir VARCHAR(20) NOT NULL DEFAULT 'Aktif',
 
     CONSTRAINT fk_reservasi_pengendara
         FOREIGN KEY (id_pengendara)

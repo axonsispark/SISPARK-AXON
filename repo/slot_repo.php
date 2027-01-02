@@ -18,13 +18,41 @@ function area_semua(PDO $pdo): array
     )->fetchAll();
 }
 
-function slot_semua(PDO $pdo, ?int $id_area): array
+function slot_semua(PDO $pdo, ?int $id_area, ?string $jam_masuk = null, ?int $durasi_parkir = null): array
 {
-    if ($id_area === null) {
-        return $pdo->query(SLOT_SELECT . " ORDER BY s.id_area, s.kode_slot")->fetchAll();
+    $select = SLOT_SELECT;
+    $params = [];
+
+    if ($jam_masuk !== null && $durasi_parkir !== null) {
+        $select = "SELECT s.id_slot, s.id_area, a.lantai, s.kode_slot,
+                          CASE
+                            WHEN s.status_slot <> 'Tersedia' OR EXISTS (
+                                SELECT 1
+                                FROM Reservasi r
+                                LEFT JOIN Pembayaran p ON p.id_reservasi = r.id_reservasi
+                                WHERE r.id_slot = s.id_slot
+                                  AND r.status_parkir <> 'Selesai'
+                                  AND (p.status_pembayaran = 'Berhasil'
+                                       OR NOW() < COALESCE(p.batas_pembayaran,
+                                           DATE_ADD(r.tanggal_pemesanan, INTERVAL 15 MINUTE)))
+                                  AND r.jam_masuk < DATE_ADD(CAST(:masuk1 AS DATETIME), INTERVAL CAST(:durasi AS UNSIGNED) HOUR)
+                                  AND DATE_ADD(r.jam_masuk, INTERVAL r.durasi_parkir HOUR) > CAST(:masuk2 AS DATETIME)
+                            ) THEN 'Terisi'
+                            ELSE 'Tersedia'
+                          END AS status_slot
+                   FROM Slot_Parkir s
+                   JOIN Area_Parkir a ON a.id_area = s.id_area";
+        $params = [":masuk1" => $jam_masuk, ":masuk2" => $jam_masuk, ":durasi" => $durasi_parkir];
     }
-    $st = $pdo->prepare(SLOT_SELECT . " WHERE s.id_area = :a ORDER BY s.kode_slot");
-    $st->execute([":a" => $id_area]);
+
+    if ($id_area !== null) {
+        $select .= " WHERE s.id_area = :a";
+        $params[":a"] = $id_area;
+    }
+    $select .= " ORDER BY s.id_area, s.kode_slot";
+
+    $st = $pdo->prepare($select);
+    $st->execute($params);
     return $st->fetchAll();
 }
 

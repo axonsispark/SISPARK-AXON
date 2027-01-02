@@ -263,6 +263,7 @@ function load() {
 let S = load(),
   sel = null,
   tm,
+  mapSchedule = { date: today(), time: "10:00", dur: 2 },
   V = { name: "login" };
 
 const save = () => (localStorage[KEY] = JSON.stringify(S));
@@ -274,11 +275,7 @@ const mine = () =>
         .sort((a, b) => b.created - a.created)
     : [];
 const getB = (id) => S.bookings.find((b) => b.id == id);
-const taken = (f, id) =>
-  BASE[f].includes(id) ||
-  S.bookings.some(
-    (b) => b.f == f && b.slot == id && ["aktif", "pending"].includes(b.status),
-  );
+const taken = (f, id) => (BASE[f] || []).includes(id);
 const free = (f) => SL.filter((s) => !taken(f, s)).length;
 
 const dt = (b) => {
@@ -619,6 +616,24 @@ const VIEWS = {
         <span class="chip g">${free(V.floor)} kosong</span>
       </div>
 
+      <div class="card" style="margin:12px 0">
+        <b>Jadwal yang ingin dipesan</b>
+        <div class="row2" style="margin-top:10px">
+          <label class="fld">Tanggal
+            <input id="map_date" type="date" min="${today()}" value="${mapSchedule.date}">
+          </label>
+          <label class="fld">Jam masuk
+            <select id="map_time">${HOURS.map((h) => `<option ${h == mapSchedule.time ? "selected" : ""}>${h}</option>`).join("")}</select>
+          </label>
+        </div>
+        <div class="row" style="justify-content:flex-start;gap:12px;margin-top:8px">
+          <span class="mut">Durasi</span>
+          <button type="button" data-act="mapdur" data-d="-1" aria-label="Kurangi durasi">−</button>
+          <b>${mapSchedule.dur} jam</b>
+          <button type="button" data-act="mapdur" data-d="1" aria-label="Tambah durasi">+</button>
+          <small class="mut">Maksimal 12 jam</small>
+        </div>
+      </div>
       <div class="fl">${FL.map((f) => `<button data-act="floor" data-v="${f}" class="${V.floor == f ? "on" : ""}">Lantai ${f}</button>`).join("")}</div>
       
       <div class="grid-layout grid-map">
@@ -917,7 +932,6 @@ const VIEWS = {
           </div>
           
           <div style="display:flex; flex-direction:column; gap:12px; margin-top:16px">
-            <button class="btn o" style="box-shadow:none;color:var(--mut);border-color:var(--line)" data-act="reset">Reset data demo</button>
             <button class="btn d" data-act="logout">${ic("out", 18)} Keluar Akun</button>
           </div>
         </div>
@@ -1102,7 +1116,7 @@ function fillAdmin() {
         <td>${dt(b)}</td>
         <td><b>${rp(b.total)}</b></td>
         <td>${chipH(b.status)}</td>
-        <td class="acts">${b.status != "selesai" ? `<button class="btn g sm" data-act="afin" data-id="${b.id}">Selesaikan</button>` : ""}<button class="btn d sm" data-act="delb" data-id="${b.id}">Hapus</button></td>
+        <td class="acts">${b.status == "aktif" ? `<button class="btn g sm" data-act="afin" data-id="${b.id}">Selesaikan</button>` : ""}<button class="btn d sm" data-act="delb" data-id="${b.id}">Hapus</button></td>
       </tr>`,
         )
         .join("") || E(9)
@@ -1280,9 +1294,9 @@ const A = {
   tobook() {
     const last = mine()[0];
     V.bk = {
-      date: today(),
-      time: "10:00",
-      dur: 2,
+      date: mapSchedule.date,
+      time: mapSchedule.time,
+      dur: mapSchedule.dur,
       plat: last?.plat || "",
       jenis: last?.jenis || "Mobil",
     };
@@ -1429,15 +1443,6 @@ const A = {
     save();
     go("login");
     toast("Anda telah keluar");
-  },
-
-  reset() {
-    if (!confirm("Hapus semua data demo dan mulai dari awal?")) return;
-    localStorage.removeItem(KEY);
-    S = seed();
-    sel = null;
-    go("login");
-    toast("Data demo direset");
   },
 
   tab: (t) => {
@@ -1625,8 +1630,10 @@ document.addEventListener("keydown", (e) => {
   // Server memakai waktu WIB
   const wib = (s) => ms(s + "+07:00");
   const status_ui = (r) => {
-    if (r.status_pembayaran === "Berhasil")
+    if (r.status_pembayaran === "Berhasil") {
+      if (r.status_parkir === "Selesai") return "selesai";
       return Date.now() < wib(r.jam_masuk) + r.durasi_parkir * 36e5 ? "aktif" : "selesai";
+    }
     return +r.kedaluwarsa ? null : "pending";
   };
 
@@ -1635,7 +1642,7 @@ document.addEventListener("keydown", (e) => {
     if (!m.ok) return false;
     const [a, s, rv, pg] = await Promise.all([
       api("area.php"),
-      api("slot.php"),
+      api("slot.php?jam_masuk=" + encodeURIComponent(mapSchedule.date + " " + mapSchedule.time) + "&durasi_parkir=" + mapSchedule.dur),
       api("reservasi.php"),
       m.data.peran === "admin" ? api("pengendara.php") : {},
     ]);
@@ -1710,7 +1717,7 @@ document.addEventListener("keydown", (e) => {
   };
   const savePrefs = (value) => localStorage.setItem(prefKey(), JSON.stringify(value));
 
-   A.edit_profile = () => {
+  A.edit_profile = () => {
     const u = me();
     modal(`<h3>Ubah Profil</h3>
       <form data-submit="save_profile">
@@ -1841,7 +1848,96 @@ document.addEventListener("keydown", (e) => {
   A.delu = (t) =>
     del("pengendara.php?id=" + S.users.find((u) => u.telp == t.dataset.id).id, "Hapus pengguna ini beserta booking-nya?", "Pengguna dihapus");
 
-  ["ext", "fin", "afin", "addm", "addsv", "reset"].forEach((k) => (A[k] = () => toast("Fitur ini belum tersedia di server", "info")));
+  A.ext = async () => {
+    const b = getB(V.id);
+    if (!b?.rid) return toast("Data reservasi tidak ditemukan", "err");
+    if (!confirm("Perpanjang parkir selama 1 jam dengan tambahan biaya " + rp(b.rate) + "?")) return;
+    const r = await api("reservasi.php?id=" + b.rid + "&aksi=perpanjang", "PUT", {});
+    if (!r.ok) return toast(msg(r), "err");
+    await sync();
+    render();
+    toast("Parkir berhasil diperpanjang 1 jam");
+  };
+  A.fin = async () => {
+    const b = getB(V.id);
+    if (!b?.rid) return toast("Data reservasi tidak ditemukan", "err");
+    if (!confirm("Apakah kendaraan sudah keluar dan parkir ingin diselesaikan?")) return;
+    const r = await api("reservasi.php?id=" + b.rid + "&aksi=selesai", "PUT", {});
+    if (!r.ok) return toast(msg(r), "err");
+    await sync();
+    render();
+    toast("Parkir selesai, terima kasih!");
+  };
+  A.afin = async (t) => {
+    const b = getB(t.dataset.id);
+    if (!b?.rid) return toast("Data reservasi tidak ditemukan", "err");
+    if (!confirm("Selesaikan booking " + b.id + "?")) return;
+    const r = await api("reservasi.php?id=" + b.rid + "&aksi=selesai", "PUT", {});
+    if (!r.ok) return toast(msg(r), "err");
+    await sync();
+    render();
+    toast("Booking diselesaikan");
+  };
+  A.addm = () => {
+    const users = S.users.filter((u) => u.role !== "admin");
+    const slots = FL.flatMap((f) => SL.map((cell) => ({ f, cell, slot: byCell[f + "|" + cell] })))
+      .filter((x) => x.slot && x.slot.status_slot === "Tersedia");
+    if (!users.length) return toast("Belum ada pengguna terdaftar untuk dibuatkan booking", "err");
+    if (!slots.length) return toast("Tidak ada slot parkir yang tersedia", "err");
+    modal(`<h3>Tambah Booking</h3>
+      <label class="fld">Pengguna terdaftar<select id="mu">${users.map((u) => `<option value="${u.id}">${esc(u.nama)} — ${esc(u.email || u.telp)}</option>`).join("")}</select></label>
+      ${fld("mp", "Plat kendaraan", "text", "AB 1234 CD")}
+      <div class="row2"><label class="fld">Kendaraan<select id="mj"><option>Mobil</option><option>Motor</option></select></label><label class="fld">Durasi (jam)<input id="md" type="number" min="1" max="12" value="2"></label></div>
+      <label class="fld">Slot tersedia<select id="ms">${slots.map((x) => `<option value="${x.slot.id_slot}">Lantai ${x.f} — ${x.cell}</option>`).join("")}</select></label>
+      <div class="row2"><label class="fld">Tanggal<input id="mt" type="date" value="${today()}"></label><label class="fld">Jam<select id="mh">${HOURS.map((h) => `<option>${h}</option>`).join("")}</select></label></div>
+      <small class="mut">Booking admin dibuat dengan status menunggu pembayaran. Pengguna harus menyelesaikan pembayaran sebelum parkir aktif.</small>
+      <div class="row2"><button class="btn o" data-act="close">Batal</button><button class="btn" data-act="addsv">Simpan</button></div>`);
+  };
+  A.addsv = async () => {
+    const plate = $("#mp")?.value.trim().toUpperCase() || "";
+    const idPengendara = Number($("#mu")?.value);
+    const idSlot = Number($("#ms")?.value);
+    const jenis = $("#mj")?.value || "Mobil";
+    const durasi = Number($("#md")?.value);
+    const tanggal = $("#mt")?.value || "";
+    const jam = $("#mh")?.value || "";
+    clearErrs(["mp"]);
+    if (!/^[A-Z0-9 ]{3,15}$/.test(plate)) {
+      fldErr("mp", "Plat 3–15 karakter, hanya huruf dan angka");
+      return toast("Periksa nomor plat kendaraan", "err");
+    }
+    if (!idPengendara || !idSlot || !tanggal || !jam || !Number.isInteger(durasi) || durasi < 1 || durasi > 12) {
+      return toast("Lengkapi data booking dengan benar", "err");
+    }
+    const r = await api("reservasi.php", "POST", {
+      id_pengendara: idPengendara,
+      id_slot: idSlot,
+      nomor_plat: plate,
+      jenis_kendaraan: jenis,
+      jam_masuk: tanggal + " " + jam,
+      durasi_parkir: durasi,
+    });
+    if (!r.ok) return toast(msg(r), "err");
+    closeM();
+    await sync();
+    render();
+    toast("Booking berhasil ditambahkan; menunggu pembayaran");
+  };
+  A.mapdur = async (t) => {
+    mapSchedule.dur = Math.min(12, Math.max(1, mapSchedule.dur + Number(t.dataset.d)));
+    sel = null;
+    await sync();
+    if (V.name === "denah") render();
+  };
+
+  document.addEventListener("change", async (e) => {
+    if (e.target.id !== "map_date" && e.target.id !== "map_time") return;
+    if (e.target.id === "map_date") mapSchedule.date = e.target.value || today();
+    if (e.target.id === "map_time") mapSchedule.time = e.target.value || "10:00";
+    sel = null;
+    await sync();
+    if (V.name === "denah") render();
+  });
 
   sync().then((ok) => ok && go(me().role == "admin" ? "admin" : "home"));
 })();

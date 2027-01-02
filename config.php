@@ -7,6 +7,10 @@ if (!is_file($berkas)) {
 }
 $isi = parse_ini_file($berkas, false, INI_SCANNER_RAW);
 if ($isi === false) {
-    throw new RuntimeException("Format .env salah (komentar memakai tanda titik koma)");
+    throw new RuntimeException("Format .env salah (gunakan format KEY=VALUE dan komentar diawali #)");
 }
+$runtimeDocker = getenv("SISPARK_RUNTIME") === "docker";
+$isi["DB_HOST"] = $runtimeDocker ? "db" : "127.0.0.1";
+$isi["DB_PORT"] = $runtimeDocker ? "3306" : "3307";
+
 return $isi;

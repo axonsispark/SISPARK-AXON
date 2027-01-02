@@ -44,9 +44,21 @@ switch ($m) {
         kirim_json(200, ["jumlah" => count($daftar), "data" => $daftar]);
 
     case "POST":
-        $d = data_reservasi(baca_json(), true);
+        $b = baca_json();
+        $d = data_reservasi($b, true);
+        if ($admin) {
+            $idPengendara = $b["id_pengendara"] ?? null;
+            if (!is_int($idPengendara) || $idPengendara < 1) {
+                galat(422, "Data tidak valid", ["id_pengendara" => "Pilih pengguna yang valid"]);
+            }
+            $cek = $pdo->prepare("SELECT id_pengendara FROM Pengendara WHERE id_pengendara = :id");
+            $cek->execute([":id" => $idPengendara]);
+            if (!$cek->fetchColumn()) galat(404, "Pengguna tidak ditemukan");
+        } else {
+            $idPengendara = $u["id_pengendara"];
+        }
         try {
-            $baru = reservasi_buat($pdo, $u["id_pengendara"], $d);
+            $baru = reservasi_buat($pdo, $idPengendara, $d);
         } catch (DomainException $e) {
             $e->getMessage() === "slot_tidak_ada"
                 ? galat(422, "Data tidak valid", ["id_slot" => "Slot tidak ditemukan"])
@@ -58,6 +70,25 @@ switch ($m) {
     case "PUT":
         $id ?? galat(400, "Parameter id wajib untuk PUT");
         $r = reservasi_milik($pdo, $id, $u);
+        $aksi = teks($_GET, "aksi");
+        if ($aksi === "perpanjang") {
+            try { reservasi_perpanjang($pdo, $id); }
+            catch (DomainException $e) {
+                galat(409, match ($e->getMessage()) {
+                    "tidak_ada" => "Reservasi tidak ditemukan",
+                    "belum_bayar" => "Reservasi harus sudah dibayar",
+                    "selesai" => "Parkir sudah diselesaikan",
+                    "batas_durasi" => "Durasi maksimal 12 jam",
+                    default => "Perpanjangan membuat jadwal slot bertabrakan",
+                });
+            }
+            kirim_json(200, ["pesan" => "Parkir diperpanjang satu jam", "data" => reservasi_cari($pdo, $id)]);
+        }
+        if ($aksi === "selesai") {
+            try { reservasi_selesaikan($pdo, $id); }
+            catch (DomainException $e) { galat(409, $e->getMessage() === "belum_bayar" ? "Reservasi belum dibayar" : "Reservasi tidak ditemukan"); }
+            kirim_json(200, ["pesan" => "Parkir diselesaikan", "data" => reservasi_cari($pdo, $id)]);
+        }
         if (!reservasi_belum_dibayar($r)) {
             galat(409, "Reservasi yang sudah dibayar atau kedaluwarsa tidak dapat diubah");
         }

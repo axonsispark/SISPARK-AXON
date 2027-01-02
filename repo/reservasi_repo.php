@@ -3,12 +3,12 @@ declare(strict_types=1);
 
 const MENIT_BATAS_BAYAR = 15;
 const BATAS_EFEKTIF = "COALESCE(p.batas_pembayaran, DATE_ADD(r.tanggal_pemesanan, INTERVAL " . MENIT_BATAS_BAYAR . " MINUTE))";
-const RESERVASI_AKTIF = "(p.status_pembayaran = 'Berhasil' OR NOW() < " . BATAS_EFEKTIF . ")";
+const RESERVASI_AKTIF = "(r.status_parkir <> 'Selesai' AND (p.status_pembayaran = 'Berhasil' OR NOW() < " . BATAS_EFEKTIF . "))";
 
 const RESERVASI_SELECT =
     "SELECT r.id_reservasi, r.id_pengendara, g.nama AS nama_pengendara,
             r.id_slot, s.kode_slot, a.lantai,
-            r.nomor_plat, r.jenis_kendaraan, r.tanggal_pemesanan, r.jam_masuk, r.durasi_parkir,
+            r.nomor_plat, r.jenis_kendaraan, r.tanggal_pemesanan, r.jam_masuk, r.durasi_parkir, r.status_parkir,
             p.tarif_parkir, p.metode_pembayaran, p.status_pembayaran, p.tanggal_pembayaran,
             " . BATAS_EFEKTIF . " AS batas_pembayaran,
             (NOW() >= " . BATAS_EFEKTIF . ") AS kedaluwarsa
@@ -150,4 +150,41 @@ function pembayaran_bayar(PDO $pdo, int $id_reservasi, string $metode): void
         $pdo->rollBack();
         throw $e;
     }
+}
+
+function reservasi_perpanjang(PDO $pdo, int $id): void
+{
+    $pdo->beginTransaction();
+    try {
+        $st = $pdo->prepare(RESERVASI_SELECT . " WHERE r.id_reservasi = :id FOR UPDATE");
+        $st->execute([":id" => $id]);
+        $r = $st->fetch();
+        if (!$r) throw new DomainException("tidak_ada");
+        if ($r["status_pembayaran"] !== "Berhasil") throw new DomainException("belum_bayar");
+        if ($r["status_parkir"] === "Selesai") throw new DomainException("selesai");
+        $durasi = (int) $r["durasi_parkir"] + 1;
+        if ($durasi > 12) throw new DomainException("batas_durasi");
+        if (reservasi_bentrok($pdo, (int) $r["id_slot"], $r["jam_masuk"], $durasi, $id)) {
+            throw new DomainException("slot_tidak_tersedia");
+        }
+        $pdo->prepare("UPDATE Reservasi SET durasi_parkir = :d WHERE id_reservasi = :id")
+            ->execute([":d" => $durasi, ":id" => $id]);
+        $pdo->prepare("UPDATE Pembayaran SET tarif_parkir = :t WHERE id_reservasi = :id")
+            ->execute([":t" => hitung_tarif($r["jenis_kendaraan"], $durasi), ":id" => $id]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
+}
+
+function reservasi_selesaikan(PDO $pdo, int $id): void
+{
+    $st = $pdo->prepare(RESERVASI_SELECT . " WHERE r.id_reservasi = :id");
+    $st->execute([":id" => $id]);
+    $r = $st->fetch();
+    if (!$r) throw new DomainException("tidak_ada");
+    if ($r["status_pembayaran"] !== "Berhasil") throw new DomainException("belum_bayar");
+    $pdo->prepare("UPDATE Reservasi SET status_parkir = 'Selesai' WHERE id_reservasi = :id")
+        ->execute([":id" => $id]);
 }

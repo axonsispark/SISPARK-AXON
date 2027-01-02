@@ -13,7 +13,19 @@ if ($m === "GET") {
         $s = slot_cari($pdo, $id) ?? kirim_json(404, ["pesan" => "Slot tidak ditemukan"]);
         kirim_json(200, ["data" => $s]);
     }
-    kirim_json(200, ["data" => slot_semua($pdo, id_dari_query("id_area"))]);
+    $jamMasuk = isset($_GET["jam_masuk"]) ? teks($_GET, "jam_masuk") : null;
+    $durasi = isset($_GET["durasi_parkir"]) ? filter_var($_GET["durasi_parkir"], FILTER_VALIDATE_INT) : null;
+    if (($jamMasuk === null) !== ($durasi === null)) {
+        galat(400, "jam_masuk dan durasi_parkir harus dikirim bersamaan");
+    }
+    if ($jamMasuk !== null) {
+        $waktu = waktu_parse($jamMasuk);
+        if ($waktu === null || $durasi === false || $durasi < 1 || $durasi > 12) {
+            galat(422, "Jadwal pemeriksaan slot tidak valid");
+        }
+        $jamMasuk = $waktu->format("Y-m-d H:i:00");
+    }
+    kirim_json(200, ["data" => slot_semua($pdo, id_dari_query("id_area"), $jamMasuk, $durasi)]);
 }
 
 wajib_admin();
